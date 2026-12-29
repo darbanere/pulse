@@ -21,6 +21,15 @@ describe("getRecovery", () => {
     expect(vm.contributors.map((c) => c.key)).toContain("skinTemp");
   });
 
+  it("sets Sleep against the person's typical night, so its points and its side of the usual agree", async () => {
+    for (const k of [100, 120, 140, 150]) {
+      const c = (await getRecovery(dayAt(k), ctxFor(db))).contributors.find((x) => x.key === "sleep")!;
+      if (c.metric.value === null || !c.points) continue;
+      expect(Math.sign(c.metric.value - c.baseline!.mean)).toBe(Math.sign(c.points));
+      expect(Math.abs(c.points - (c.metric.value - c.baseline!.mean) * 0.3)).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("words the insight around one input and the band", async () => {
     const vm = await getRecovery(dayAt(150), ctxFor(db));
     expect(vm.insight).toMatch(/^Your .+ \(.+\) is (within|above|below) its typical range of .+ to .+, which contributed to a (green|yellow|red) Recovery\. /);

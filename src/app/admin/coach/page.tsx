@@ -62,7 +62,7 @@ export default async function CoachConfigPage({ searchParams }: { searchParams: 
                     aria-current={on ? "page" : undefined}
                     scroll={false}
                     className={cn(
-                      "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] pointer-coarse:h-10 whitespace-nowrap outline-none transition-[background-color,color] duration-150 ease-standard focus-visible:ring-3 focus-visible:ring-ring/50",
+                      "relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] pointer-coarse:h-10 whitespace-nowrap outline-none transition-[background-color,color] duration-150 ease-standard focus-visible:ring-3 focus-visible:ring-ring/50",
                       id !== "instructions" && "font-mono",
                       on ? "bg-foreground/[0.08] font-medium text-foreground" : "text-foreground-secondary hover:bg-foreground/[0.05] hover:text-foreground",
                     )}

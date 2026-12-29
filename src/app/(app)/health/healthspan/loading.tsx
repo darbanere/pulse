@@ -32,7 +32,6 @@ export default function Loading() {
     <DetailShell loading
       title="Healthspan"
       dateSwitcher={{ mode: "week" }}
-      ground="healthspan"
       hero={
         <div aria-hidden className="flex flex-col items-center gap-3">
           <div className="grid size-[300px] place-items-center rounded-full ring-2 ring-dial-track">

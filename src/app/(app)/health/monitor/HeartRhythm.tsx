@@ -1,7 +1,8 @@
 "use client"
 
+import { OpenMark } from "@/components/metrics/primitives"
 import * as React from "react"
-import { Activity, ChevronRight, HeartPulse } from "lucide-react"
+import { Activity, HeartPulse } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSheetParam } from "@/hooks/use-sheet-param"
 import { DAY, formatDay, formatValue } from "@/lib/format"
@@ -58,7 +59,7 @@ export function HeartRhythm({ rhythm }: { rhythm: HeartRhythmVM }) {
               <Activity className={ICON} strokeWidth={1.5} />
               <span className={cn(LABEL, "flex-1 text-foreground-secondary")}>Latest ECG</span>
               <span className={cn(CAPTION, "tabular-nums")}>{when(latest)}</span>
-              <ChevronRight className="-mr-1 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+              <OpenMark />
             </span>
             <span aria-hidden className="flex flex-col items-start gap-2">
               <ValueUnit
@@ -87,7 +88,7 @@ export function HeartRhythm({ rhythm }: { rhythm: HeartRhythmVM }) {
                     <span className={cn(CAPTION, "mt-0.5 block tabular-nums")}>{when(e)}</span>
                   </span>
                   <ValueUnit value={bpm(e)} unit="bpm" className="font-numeric text-xl leading-6 font-bold" />
-                  <ChevronRight aria-hidden className="-mr-1 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  <OpenMark />
                 </button>
               </li>
             ))}

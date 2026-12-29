@@ -1,3 +1,5 @@
+import Link from "next/link"
+import { ArrowDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { clock, hmm, type TimeFormat } from "@/lib/format"
 import { FEATURES } from "@/lib/features"
@@ -5,8 +7,8 @@ import { trendHref } from "@/lib/url"
 import { InsightCard } from "@/components/metrics/InsightCard"
 import { KeyStatRow } from "@/components/metrics/KeyStatRow"
 import { ReasonPlaceholder } from "@/components/metrics/ReasonPlaceholder"
-import { ScoreDial } from "@/components/metrics/ScoreDial"
-import { SleepStages } from "@/components/metrics/SleepStages"
+import { ScoreHero } from "@/components/metrics/ScoreHero"
+import { SleepNight } from "@/components/metrics/SleepStages"
 import { DetailShell } from "@/components/shells/DetailShell"
 import { SectionShell } from "@/components/shells/SectionShell"
 import { Card } from "@/components/ui/card"
@@ -37,26 +39,33 @@ export default async function SleepPage({ searchParams }: PageProps<"/sleep">) {
   const { d, today, timeZone, timeFormat, ctx } = await pageDay(searchParams as SearchParams, "/sleep")
   const [vm, weekly, coach] = await Promise.all([getSleep(d, ctx), getWeeklyTrends(WEEKLY, d, ctx), activityCoach(ctx)])
   const p = vm.performance
+  const need = vm.hoursVsNeed.value
 
   return (
     <DetailShell
       title="Sleep"
       info={SLEEP_INFO}
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
-      notch
-      hero={
-        <ScoreDial
-          variant="sleep"
-          size="lg"
-          value={p.value}
-          reason={p.reason}
-          nightsLeft={p.nightsLeft}
-          provisional={p.provisional}
-          tags={p.tags}
-          status={p.value === null ? undefined : p.value >= 85 ? "optimal" : p.value >= 70 ? "sufficient" : "poor"}
-        />
-      }
+      scene={p.value === null ? "none" : "night"}
+      hero={<ScoreHero variant="sleep" metric={p} line={need ? `${hmm(need.asleepMin)} of the ${hmm(need.needMin)} you needed` : undefined} />}
       summary={
+        <>
+          <SleepNight hours={vm.hours} hr={vm.nightHr} data={vm.stages} restorative={vm.restorative} />
+          {vm.isToday && vm.planner.value && (
+            // Moves down this same page, so its arrow points down instead of the circled one that opens something.
+            <Link
+              href="#planner"
+              replace
+              className="my-1 flex h-12 items-center justify-between rounded-full bg-foreground px-5 text-base leading-6 font-semibold text-scene-tint transition-[scale] duration-150 ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+            >
+              Plan tonight
+              <ArrowDown aria-hidden className="size-5" strokeWidth={2} />
+            </Link>
+          )}
+        </>
+      }
+      insight={vm.insight && <InsightCard body={vm.insight} action={{ label: "Explore your sleep insights", href: trendHref("sleep", { d, today }) }} />}
+      primary={
         <Card className="gap-0 px-4 py-1 ring-0">
           <div className="divide-y divide-border">
             {vm.summary.map((k) => (
@@ -72,12 +81,6 @@ export default async function SleepPage({ searchParams }: PageProps<"/sleep">) {
             ))}
           </p>
         </Card>
-      }
-      insight={vm.insight && <InsightCard body={vm.insight} action={{ label: "Explore your sleep insights", href: trendHref("sleep", { d, today }) }} />}
-      primary={
-        <SectionShell variant="card" title="Last night’s sleep" aside="vs. prior 30 days" level={2}>
-          <SleepStages hours={vm.hours} hr={vm.nightHr} data={vm.stages} restorative={vm.restorative} />
-        </SectionShell>
       }
       secondary={[
         <SectionShell key="need" id="need" variant="card" title="Hours vs. needed" level={2}>

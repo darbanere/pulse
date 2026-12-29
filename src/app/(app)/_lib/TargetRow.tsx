@@ -1,5 +1,6 @@
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
-import { Activity, CalendarCheck, ChevronRight, Dumbbell, Flame, Footprints, HeartPulse, Moon } from "lucide-react"
+import { Activity, CalendarCheck, Dumbbell, Flame, Footprints, HeartPulse, Moon } from "lucide-react"
 import type { PlanKey } from "@/core/algorithms/weeklyPlan"
 import type { DeltaDir, Tone } from "@/lib/bands"
 import type { GoalKey } from "@/lib/goals"
@@ -82,7 +83,7 @@ export function TargetRow({ icon, label, value, of, mark, spoken, bar, caption, 
           {mark ? <DeltaMark {...mark} /> : <span />}
           <span className="font-numeric text-[13px] leading-4 font-medium text-muted-foreground tabular-nums">{of}</span>
         </span>
-        {href && <ChevronRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />}
+        {href && <OpenMark />}
       </span>
     </>
   )

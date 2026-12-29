@@ -75,7 +75,7 @@ function Chart({ hr, highlight }: { hr: SleepHr; highlight?: { start: number; en
           {...AXIS}
           tick={{ fill: "var(--foreground-secondary)" }}
         />
-        <YAxis domain={[yTicks[0], yTicks.at(-1)!]} ticks={yTicks} width={32} {...AXIS} />
+        <YAxis domain={[yTicks[0], yTicks.at(-1)!]} ticks={yTicks} width={32} {...AXIS} tick={{ fill: "var(--muted-foreground)" }} />
         {low && (
           <ReferenceDot
             x={low.t}

@@ -167,13 +167,13 @@ function HealthspanRow({ p, value, meta }: { p: Extract<ContributorRowProps, { v
                 return (
                   <span
                     key={i}
-                    className={cn("flex-1", i === lit ? "bg-foreground/45" : "opacity-35")}
+                    className={cn("flex-1", i === lit ? "bg-foreground/45 in-data-glass:bg-foreground/25" : "opacity-35")}
                     style={i === lit ? undefined : { background: `color-mix(in oklab, var(--optimal) ${good * 100}%, var(--warning))` }}
                   />
                 )
               })}
-              <span className={cn("absolute top-1/2 left-1.5 -translate-y-1/2 font-numeric text-[11px] font-bold tabular-nums", lit === 0 ? "text-foreground" : p.higherIsBetter ? "text-warning-text" : "text-optimal-text")}>{loText}</span>
-              <span className={cn("absolute top-1/2 right-1.5 -translate-y-1/2 font-numeric text-[11px] font-bold tabular-nums", lit === SEGMENTS - 1 ? "text-foreground" : p.higherIsBetter ? "text-optimal-text" : "text-warning-text")}>{hiText}</span>
+              <span className={cn("absolute top-1/2 left-1.5 -translate-y-1/2 font-numeric text-[11px] font-bold tabular-nums in-data-glass:text-foreground", lit === 0 ? "text-foreground" : p.higherIsBetter ? "text-warning-text" : "text-optimal-text")}>{loText}</span>
+              <span className={cn("absolute top-1/2 right-1.5 -translate-y-1/2 font-numeric text-[11px] font-bold tabular-nums in-data-glass:text-foreground", lit === SEGMENTS - 1 ? "text-foreground" : p.higherIsBetter ? "text-optimal-text" : "text-warning-text")}>{hiText}</span>
             </div>
           </div>
           <span className="flex w-12 shrink-0 flex-col items-end">

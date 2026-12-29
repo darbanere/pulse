@@ -8,7 +8,7 @@ import { InfoCardTrigger } from "@/components/shells/InfoButton"
 import { SectionShell } from "@/components/shells/SectionShell"
 import { ClockSpan } from "./ClockText"
 import { ACTIVITY_ICON } from "./activityIcon"
-import { CAPTION, DeltaMark, LABEL } from "./primitives"
+import { CAPTION, DeltaMark, LABEL, OpenMark } from "./primitives"
 import { SaveDetected } from "./SaveDetected"
 import { StatRow } from "./TrainingCards"
 
@@ -86,7 +86,7 @@ export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?:
         <Icon className="size-4" strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] leading-5 font-bold tracking-[0.1em] text-foreground-secondary uppercase">Detected</span>
+        <span className="block text-[15px] leading-5 font-semibold text-foreground-secondary">Detected</span>
         <span className="block text-xs leading-4 font-medium text-pretty text-muted-foreground">
           {item.label} · {item.avgHr} bpm{item.steps ? ` · ${formatValue("grouped", item.steps)} steps` : ""}
         </span>
@@ -99,6 +99,7 @@ export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?:
           <ClockSpan at={item.end} timeZone={timeZone} />
         </span>
       </span>
+      <OpenMark />
     </InfoCardTrigger>
   )
 }

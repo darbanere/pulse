@@ -200,7 +200,7 @@ function Trend({ points, p }: { points: TrendPoint[]; p: TrendChartProps }) {
     <div className="min-w-0">
       <div className={headerClass(ranges)}>
         <div className="min-w-0" aria-live="polite">
-          <p className="text-xs leading-4 font-bold tracking-[0.1em] text-muted-foreground uppercase tabular-nums">
+          <p className="text-sm leading-5 font-semibold text-muted-foreground tabular-nums">
             {scrubbed || byDay ? dayLabel(shown?.date ?? today, today) : "Average"}
           </p>
           <ValueUnit
@@ -289,7 +289,7 @@ function Trend({ points, p }: { points: TrendPoint[]; p: TrendChartProps }) {
                 const v = Number(payload?.value)
                 // Zero is the floor every bar stands on; a label there only crowds the first day's tick.
                 if (!line && v === 0) return <g />
-                const fill = p.colorBy === "band" && !line ? BAND_TICK[recoveryBand(v)] : "var(--muted-foreground)"
+                const fill = p.colorBy === "band" && !line ? `var(--chart-label, ${BAND_TICK[recoveryBand(v)]})` : "var(--muted-foreground)"
                 return (
                   <text x={x} y={y} dy="0.32em" textAnchor="end" fontSize={12} fontWeight={p.colorBy === "band" && !line ? 600 : 500} fill={fill}>
                     {fmtTick(v)}
@@ -428,7 +428,7 @@ export function TrendChartSkeleton({
           {day ? (
             <SkeletonText className="w-[6ch] text-xs leading-4" />
           ) : (
-            <p className="text-xs leading-4 font-bold tracking-[0.1em] text-muted-foreground uppercase">Average</p>
+            <p className="text-sm leading-5 font-semibold text-muted-foreground">Average</p>
           )}
           <SkeletonText className="w-[4ch] font-numeric text-[28px] leading-8 font-bold" />
           {legend && <SkeletonText className="mt-1.5 w-40 text-xs leading-4" />}

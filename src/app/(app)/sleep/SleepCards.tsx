@@ -186,10 +186,10 @@ export function SleepConsistency({ vm }: { vm: SleepVM }) {
                     {/* Last night's times beside its bar, as WHOOP labels them: bed above, wake below, clear of the dashed lines. */}
                     {i === 4 && (
                       <>
-                        <span className="absolute left-1/2 z-20 -translate-x-1/2 -translate-y-[calc(100%+4px)] font-numeric text-[13px] leading-4 font-bold whitespace-nowrap text-sleep tabular-nums" style={{ top: `${pctOf(Math.min(n.bed, n.typicalBed ?? n.bed))}%` }}>
+                        <span className="absolute left-1/2 z-20 -translate-x-1/2 -translate-y-[calc(100%+4px)] font-numeric text-[13px] leading-4 font-bold whitespace-nowrap text-sleep in-data-glass:text-foreground tabular-nums" style={{ top: `${pctOf(Math.min(n.bed, n.typicalBed ?? n.bed))}%` }}>
                           {at(n.bed)}
                         </span>
-                        <span className="absolute left-1/2 z-20 -translate-x-1/2 translate-y-1 font-numeric text-[13px] leading-4 font-bold whitespace-nowrap text-sleep tabular-nums" style={{ top: `${pctOf(Math.max(n.wake, n.typicalWake ?? n.wake))}%` }}>
+                        <span className="absolute left-1/2 z-20 -translate-x-1/2 translate-y-1 font-numeric text-[13px] leading-4 font-bold whitespace-nowrap text-sleep in-data-glass:text-foreground tabular-nums" style={{ top: `${pctOf(Math.max(n.wake, n.typicalWake ?? n.wake))}%` }}>
                           {at(n.wake)}
                         </span>
                       </>

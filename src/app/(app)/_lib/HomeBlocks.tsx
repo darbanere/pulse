@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { SceneSheet } from "@/components/shells/SceneSheet"
 import { homeRows, type HomeLayout, type HomeModule } from "@/lib/homeLayout"
 
 /** Sections that open with their own heading (or the week's banner) stand 32 px from the one above; the cards between, 12 px. */
@@ -42,19 +43,22 @@ function StatsColumn({ keys, modules }: { keys: HomeModule[]; modules: Partial<R
 }
 
 /**
- * Home under its header: the dials, then the sections in the person's order (Edit Home). A section with nothing to show
- * on the day is left out. A laptop puts leading cards beside the dials and the two columns side by side (homeRows).
+ * Home's frame (docs/design/glass-home.md): the hero on the scene, then a glass sheet with the two score tiles and the
+ * sections in the person's order. A section with nothing to show on the day is left out. A laptop puts the leading cards
+ * in one row under the tiles and the two columns side by side (homeRows).
  */
-export function HomeBlocks({ dials, layout, modules }: { dials: ReactNode; layout: HomeLayout; modules: Partial<Record<HomeModule, ReactNode>> }) {
+export function HomeBlocks({ hero, scores, layout, modules, footer }: { hero: ReactNode; scores: ReactNode; layout: HomeLayout; modules: Partial<Record<HomeModule, ReactNode>>; footer?: ReactNode }) {
   const { beside, rows } = homeRows(layout.order.filter((k) => modules[k] && !layout.hidden.includes(k)))
   return (
-    <div className="max-md:-mt-2 md:pt-4 xl:pt-2">
-      <div className={cn("flex flex-col gap-6", beside.length > 0 && "xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-center")}>
-        {dials}
+    <div>
+      {hero}
+      <SceneSheet className="mt-4">
+      <div className="grid grid-cols-1 gap-3 xl:gap-4">
+        {scores}
         {beside.length > 0 && (
-          <div className="flex min-w-0 flex-col gap-3 xl:gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:gap-4">
             {beside.map((k) => (
-              <div key={k} className="min-w-0">
+              <div key={k} className="grid min-w-0 grid-cols-1 empty:hidden">
                 {modules[k]}
               </div>
             ))}
@@ -86,6 +90,8 @@ export function HomeBlocks({ dials, layout, modules }: { dials: ReactNode; layou
           </div>
         )
       })}
+      {footer && <div className="mt-8 pb-2 xl:mt-10">{footer}</div>}
+      </SceneSheet>
     </div>
   )
 }

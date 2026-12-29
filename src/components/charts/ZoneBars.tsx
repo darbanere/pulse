@@ -6,7 +6,7 @@ import type { Metric } from "@/lib/reasons"
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shells/EmptyState"
 import { MetricState } from "@/components/shells/MetricState"
-import { LABEL } from "@/components/metrics/primitives"
+import { LABEL, OpenMark } from "@/components/metrics/primitives"
 import { ZoneRowItem } from "./ZoneFocus"
 
 /** `zone` 0-5 orders the rows (0 is time under Zone 1: `min` 0, `max` the bpm below Zone 1); `label` names it ("Zone 1"). */
@@ -95,13 +95,13 @@ function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; note
               zone={z.zone}
               empty={!z.seconds}
               label={`${z.label} zone, ${spoken}, ${durationWords(minutes)}, ${sh === "<1%" ? "under 1 percent" : sh.replace("%", " percent")}`}
-              className={cn("flex flex-1 flex-col justify-center gap-2 rounded-lg bg-secondary px-3 py-2.5", !z.seconds && "opacity-40")}
+              className={cn("flex flex-1 flex-col justify-center gap-2 rounded-lg bg-secondary px-3 py-2.5", !z.seconds && "opacity-60")}
             >
               <span aria-hidden className="flex items-baseline gap-2">
-                <span className={cn(LABEL, "font-bold uppercase")}>{z.label}</span>
-                <span className={cn(LABEL, "font-numeric text-muted-foreground uppercase")}>{range}</span>
+                <span className={cn(LABEL, "font-semibold")}>{z.label}</span>
+                <span className={cn(LABEL, "font-numeric text-muted-foreground")}>{range}</span>
                 {/* The share in the zone's colour, 0% included; Zones 0 and 1 stay white (activity-weightlifting-hr-zones, activity-running-detail-top). */}
-                <span className={cn(LABEL, "font-numeric tabular-nums", color && z.zone > 1 ? color.text : "text-foreground")}>{sh}</span>
+                <span className={cn(LABEL, "font-numeric tabular-nums", color && z.zone > 1 ? color.text : "text-foreground", "in-data-glass:text-foreground")}>{sh}</span>
                 <span className="ml-auto font-numeric text-lg leading-6 font-bold tabular-nums">
                   {hmm(minutes)}
                   <span className="text-xs text-muted-foreground">:{String(t % 60).padStart(2, "0")}</span>
@@ -129,17 +129,15 @@ function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; note
 function Note({ note, link }: { note?: string; link?: { label: string; href: string } }) {
   if (!note) return null
   return (
-    <p className="mt-3 text-xs leading-4 font-medium text-muted-foreground">
-      {note}
+    <div className="mt-3 text-xs leading-4 font-medium text-muted-foreground">
+      <p>{note}</p>
       {link && (
-        <>
-          {" "}
-          <Link href={link.href} className="relative text-foreground-secondary underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-3.5 hover:text-foreground">
-            {link.label}
-          </Link>
-        </>
+        <Link href={link.href} className="mt-1 flex min-h-11 w-fit items-center gap-2 text-sm leading-5 font-semibold text-foreground">
+          {link.label}
+          <OpenMark />
+        </Link>
       )}
-    </p>
+    </div>
   )
 }
 

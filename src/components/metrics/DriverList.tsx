@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react"
+import { OpenMark } from "@/components/metrics/primitives"
+import { ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatValue } from "@/lib/format"
 import type { Metric } from "@/lib/reasons"
@@ -51,7 +52,7 @@ function sentence(i: DriverItem, variant: DriverListProps["variant"], unit: Driv
 function Header({ variant, unit, provisional }: { variant: DriverListProps["variant"]; unit: DriverListProps["unit"]; provisional: boolean }) {
   const [left, mid, right] = variant === "recovery" ? ["Lowered", "Points", "Raised"] : ["Hurts", unit === "SD" ? "Impact (SD)" : "% Impact", "Helps"]
   return (
-    <div aria-hidden className="mb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs leading-4 font-bold tracking-[0.1em] uppercase">
+    <div aria-hidden className="mb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm leading-5 font-semibold">
       <span className="flex items-center gap-2 text-warning-text">
         <span className="grid size-4 place-items-center rounded-sm bg-warning/20">
           <ChevronDown className="size-3" strokeWidth={2.5} />
@@ -93,11 +94,11 @@ function Item({ i, max, p }: { i: DriverItem; max: number; p: DriverListProps })
           // [latest-journal-insights-1] (spec §11 F17).
           <span className="flex items-center justify-between gap-3">
             <span className="min-w-0 text-[15px] leading-5 font-medium text-pretty">{i.label}</span>
-            {p.onSelect && <ChevronRight className="-mr-1 size-5 shrink-0 text-foreground-secondary" strokeWidth={1.75} />}
+            {p.onSelect && <OpenMark />}
           </span>
         ) : (
           <span className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 text-xs leading-4 font-bold tracking-[0.1em] text-pretty uppercase">{i.label}</span>
+            <span className="min-w-0 text-sm leading-5 font-semibold text-pretty">{i.label}</span>
             {value}
           </span>
         )}

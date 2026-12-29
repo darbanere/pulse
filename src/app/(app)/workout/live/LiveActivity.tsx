@@ -129,7 +129,7 @@ function Running({ rec, setup, onSaved }: { rec: Recording; setup: LiveSetup; on
               <p role="timer" aria-label={`Active time ${clockDuration(elapsed)}`} className={cn("font-numeric text-[64px] leading-none font-bold tabular-nums", paused && "text-warning-text")}>
                 {clockDuration(elapsed)}
               </p>
-              <p role="status" className={cn(LABEL, "mt-2 uppercase", paused ? "text-warning-text" : "text-muted-foreground")}>
+              <p role="status" className={cn(LABEL, "mt-2", paused ? "text-warning-text" : "text-muted-foreground")}>
                 {paused ? "Paused" : "Recording"}
               </p>
             </div>
@@ -182,7 +182,7 @@ function Running({ rec, setup, onSaved }: { rec: Recording; setup: LiveSetup; on
                       ] as const
                     ).map(([label, value, unit]) => (
                       <div key={label} className="px-3 first:pl-0">
-                        <dt className={cn(LABEL, "text-muted-foreground uppercase")}>{label}</dt>
+                        <dt className={cn(LABEL, "text-muted-foreground")}>{label}</dt>
                         <dd className="mt-2">
                           <ValueUnit value={value === null ? MISSING : formatValue("grouped", value)} unit={unit} className="font-numeric text-2xl leading-7 font-bold tabular-nums" />
                         </dd>

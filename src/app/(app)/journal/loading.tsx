@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react"
+import { OpenMark } from "@/components/metrics/primitives"
 import { DayStripSkeleton } from "@/components/metrics/DayStrip"
 import { InsightCardSkeleton } from "@/components/metrics/InsightCard"
 import { PageShell } from "@/components/shells/PageShell"
@@ -52,7 +52,7 @@ export default function Loading() {
         </div>
         <div className="flex flex-col gap-8">
         <SectionShell variant="section" title="Insights"
-          action={<span className="text-xs leading-4 font-bold tracking-[0.1em] text-foreground-secondary uppercase">See all</span>}>
+          action={<span className="text-sm leading-5 font-semibold text-foreground-secondary">See all</span>}>
           <InsightCardSkeleton action />
         </SectionShell>
         <SectionShell variant="section" title="This week">
@@ -65,7 +65,7 @@ export default function Loading() {
                 <li key={i} className="flex min-h-13 items-center gap-3 py-2">
                   <SkeletonText className="w-24 text-xs leading-4" />
                   <Skeleton className="ml-auto h-6 w-20 rounded-full" />
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  <OpenMark />
                 </li>
               ))}
             </ul>

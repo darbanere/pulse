@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Barlow, Figtree } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { PwaRuntime } from "@/components/pwa/PwaRuntime"
@@ -86,7 +87,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
-        <ThemeColor />
+        <Suspense>
+          <ThemeColor />
+        </Suspense>
         <PwaRuntime />
       </body>
     </html>

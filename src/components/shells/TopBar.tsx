@@ -1,9 +1,10 @@
 "use client"
 
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
-import { FlaskConical, ChevronRight, Search } from "lucide-react"
+import { FlaskConical, Search } from "lucide-react"
 import { BandIcon } from "@/components/brand/BandIcon"
 import { useSyncing } from "@/lib/sync-activity"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ export const HEADER_FILL = "bg-(image:--page-ground) bg-no-repeat [background-si
 export const HEADER_FADE = "pb-6 mask-b-from-[calc(100%-24px)]"
 /** Detail header title, date pill label and tab-root title roles (spec §3.4). */
 // 12 px: the reference app's bar titles measure an 8-9 pt cap height across eight captures (spec §11 F13).
-export const HEADER_TITLE = "text-xs leading-5 font-bold tracking-[0.1em] uppercase"
+export const HEADER_TITLE = "text-base leading-6 font-semibold"
 
 type SyncView = { dot: string; label: string; line: string }
 
@@ -116,7 +117,7 @@ export function SyncStatus() {
               {v.line}
             </p>
           </div>
-          <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <OpenMark />
         </Link>
         {s.mode === "demo" && <p className="-mt-2 px-4 pb-3 text-[13px] leading-[18px] text-muted-foreground">Generated data, not from a device.</p>}
         {/* Settings is one tap away in the sidebar and in More; the popover only does the one thing. */}
@@ -138,7 +139,7 @@ export function DemoChip() {
         <Badge
           variant="outline"
           tabIndex={0}
-          className="h-6 gap-1 rounded-full border-border px-2.5 text-[11px] font-bold tracking-[0.1em] text-foreground-secondary uppercase outline-none hover:bg-foreground/8 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-6 gap-1 rounded-full border-border px-2.5 text-xs font-semibold text-foreground-secondary outline-none hover:bg-foreground/8 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <FlaskConical aria-hidden strokeWidth={1.75} className="size-3!" />
           Demo data

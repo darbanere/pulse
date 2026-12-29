@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
+import { Scene } from "@/components/shells/Scene"
 import { Mark } from "@/components/brand/Mark"
 import { AdminBreadcrumb, AdminSidebar, AdminTabs } from "./AdminNav"
 import { adminGate } from "./gate"
@@ -21,7 +22,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const { user } = await adminGate()
   const initial = (user.name || user.email).trim()[0]?.toUpperCase() ?? "?"
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <div data-glass="" className="relative isolate min-h-svh text-foreground">
+      <Scene scene="calm" />
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
@@ -51,7 +53,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/90 pt-[var(--inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur-md">
+        <header className="sticky top-0 z-20 border-b border-border bg-background/60 pt-[var(--inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur-md">
           <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <span className="flex min-w-0 items-center gap-3">
               <Mark className="size-6 shrink-0 lg:hidden" />

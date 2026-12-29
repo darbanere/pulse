@@ -7,6 +7,7 @@ import { durationWords, hmm, statSentence } from "@/lib/format"
 import type { Metric } from "@/lib/reasons"
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shells/EmptyState"
+import { SectionShell } from "@/components/shells/SectionShell"
 import { MetricState } from "@/components/shells/MetricState"
 import { HypnogramChart } from "@/components/charts/Hypnogram"
 import { SleepHrChart, SleepHrChartSkeleton, type SleepHr } from "@/components/charts/SleepHrChart"
@@ -35,6 +36,7 @@ export type SleepStagesProps = {
 
 // the reference app's order, top to bottom [latest-sleep-stages-1].
 const ORDER: Stage[] = ["awake", "light", "deep", "rem"]
+const ASIDE = "text-sm leading-5 font-medium text-foreground-secondary tabular-nums"
 const EMPTY = "No stage data for this sleep. Fitbit only stages sleeps longer than about 3 hours."
 const HERO = "font-numeric text-[32px] leading-9 font-bold tracking-[-0.01em]"
 
@@ -91,11 +93,62 @@ function RestorativeRow({ r }: { r: { minutes: number; average: number | null; s
   )
 }
 
-function Rows({ night, selected, onSelect, restorative }: { night: SleepStagesNight; selected: Stage; onSelect: (s: Stage) => void; restorative?: SleepStagesProps["restorative"] }) {
+const stageRows = (night: SleepStagesNight) => ORDER.flatMap((s) => night.rows.find((r) => r.stage === s) ?? [])
+
+/** One row per stage. Choosing one lights its stretches on the heart-rate line. */
+function StageRows({ rows, selected, onSelect }: { rows: SleepStagesNight["rows"]; selected: Stage; onSelect: (s: Stage) => void }) {
   const name = React.useId()
+  return (
+    <div role="radiogroup" aria-label="Highlight a sleep stage" className="space-y-5 pt-1">
+      {rows.map((r) => {
+        const on = r.stage === selected
+        const color = DATA_COLORS[`stage-${r.stage}`]
+        return (
+          <label key={r.stage} className="group block cursor-pointer space-y-3">
+            <span className="flex items-center gap-3">
+              <input
+                type="radio"
+                name={name}
+                value={r.stage}
+                checked={on}
+                onChange={() => onSelect(r.stage)}
+                aria-label={`${ROW_LABEL[r.stage]}, ${Math.round(r.pct)} percent, ${hmm(r.minutes)}. Typical ${r.typical[0]} to ${r.typical[1]} percent`}
+                className="peer sr-only"
+              />
+              {/* the reference app's radio: a white ring, filled white with a dark centre when chosen. */}
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-[26px] shrink-0 place-items-center rounded-full ring-2 transition-[background-color,box-shadow] duration-150 ease-standard ring-inset peer-focus-visible:outline-3 peer-focus-visible:outline-ring/50",
+                  on ? "bg-foreground ring-foreground" : "ring-foreground/90 group-hover:ring-foreground"
+                )}
+              >
+                {on && <span className="size-2.5 rounded-full bg-background" />}
+              </span>
+              <span aria-hidden className="flex min-w-0 flex-1 items-baseline gap-2.5">
+                <span className={cn(LABEL, "text-[13px]")}>{ROW_LABEL[r.stage]}</span>
+                <span className={cn("font-numeric text-[15px] leading-5 font-bold tabular-nums", color.text, "in-data-glass:text-foreground-secondary")}>{Math.round(r.pct)}%</span>
+              </span>
+              <span aria-hidden className="font-numeric text-[22px] leading-7 font-bold tabular-nums">
+                {hmm(r.minutes)}
+              </span>
+            </span>
+            {/* WHOOP's row: the stage's share of the night filled over the hatched track, the typical range boxed. */}
+            <span aria-hidden className="relative block h-3.5 rounded-[4px] bg-(image:--pattern-hatch)">
+              <span className="absolute inset-y-0 left-0 rounded-[4px]" style={{ width: `${Math.min(100, r.pct)}%`, background: color.css }} />
+              <span className={cn("absolute -inset-y-1.5", RANGE_BOX)} style={{ left: `${r.typical[0]}%`, width: `${r.typical[1] - r.typical[0]}%` }} />
+            </span>
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
+function Rows({ night, selected, onSelect, restorative }: { night: SleepStagesNight; selected: Stage; onSelect: (s: Stage) => void; restorative?: SleepStagesProps["restorative"] }) {
   const [tab, setTab] = React.useState<Tab>("breakdown")
   const span = Math.max(1, night.wake - night.bed)
-  const rows = ORDER.map((s) => night.rows.find((r) => r.stage === s)).filter((r) => !!r)
+  const rows = stageRows(night)
 
   return (
     <div className="space-y-4">
@@ -109,7 +162,7 @@ function Rows({ night, selected, onSelect, restorative }: { night: SleepStagesNi
             aria-selected={tab === id}
             onClick={() => setTab(id)}
             className={cn(
-              "grid h-10 flex-1 place-items-center rounded-md text-[13px] font-bold tracking-[0.1em] uppercase outline-none transition-[background-color,color] duration-150 ease-standard focus-visible:ring-3 focus-visible:ring-ring/50",
+              "grid h-10 flex-1 place-items-center rounded-md text-sm font-semibold outline-none transition-[background-color,color] duration-150 ease-standard focus-visible:ring-3 focus-visible:ring-ring/50",
               tab === id ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -135,50 +188,7 @@ function Rows({ night, selected, onSelect, restorative }: { night: SleepStagesNi
       {tab === "timeline" ? (
         <HypnogramChart night={night} />
       ) : (
-        // Choosing a stage lights its stretches on the heart-rate line above.
-        <div role="radiogroup" aria-label="Highlight a sleep stage" className="space-y-5 pt-1">
-          {rows.map((r) => {
-            const on = r.stage === selected
-            const color = DATA_COLORS[`stage-${r.stage}`]
-            return (
-              <label key={r.stage} className="group block cursor-pointer space-y-3">
-                <span className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name={name}
-                    value={r.stage}
-                    checked={on}
-                    onChange={() => onSelect(r.stage)}
-                    aria-label={`${ROW_LABEL[r.stage]}, ${Math.round(r.pct)} percent, ${hmm(r.minutes)}. Typical ${r.typical[0]} to ${r.typical[1]} percent`}
-                    className="peer sr-only"
-                  />
-                  {/* the reference app's radio: a white ring, filled white with a dark centre when chosen. */}
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-[26px] shrink-0 place-items-center rounded-full ring-2 transition-[background-color,box-shadow] duration-150 ease-standard ring-inset peer-focus-visible:outline-3 peer-focus-visible:outline-ring/50",
-                      on ? "bg-foreground ring-foreground" : "ring-foreground/90 group-hover:ring-foreground"
-                    )}
-                  >
-                    {on && <span className="size-2.5 rounded-full bg-background" />}
-                  </span>
-                  <span aria-hidden className="flex min-w-0 flex-1 items-baseline gap-2.5">
-                    <span className={cn(LABEL, "text-[13px]")}>{ROW_LABEL[r.stage]}</span>
-                    <span className={cn("font-numeric text-[15px] leading-5 font-bold tabular-nums", color.text)}>{Math.round(r.pct)}%</span>
-                  </span>
-                  <span aria-hidden className="font-numeric text-[22px] leading-7 font-bold tabular-nums">
-                    {hmm(r.minutes)}
-                  </span>
-                </span>
-                {/* WHOOP's row: the stage's share of the night filled over the hatched track, the typical range boxed. */}
-                <span aria-hidden className="relative block h-3.5 rounded-[4px] bg-(image:--pattern-hatch)">
-                  <span className="absolute inset-y-0 left-0 rounded-[4px]" style={{ width: `${Math.min(100, r.pct)}%`, background: color.css }} />
-                  <span className={cn("absolute -inset-y-1.5", RANGE_BOX)} style={{ left: `${r.typical[0]}%`, width: `${r.typical[1] - r.typical[0]}%` }} />
-                </span>
-              </label>
-            )
-          })}
-        </div>
+        <StageRows rows={rows} selected={selected} onSelect={onSelect} />
       )}
       {tab === "breakdown" && restorative?.value && <RestorativeRow r={restorative.value} />}
     </div>
@@ -222,6 +232,71 @@ export function SleepStages({ hours, hr, data, restorative }: SleepStagesProps) 
     </MetricState>
   )
 }
+
+/**
+ * The glass Sleep screen's night (docs/design/glass-home.md): the stages across the night, then the time in each with
+ * the heart rate they light. The same data as `SleepStages`, with nothing behind a tab.
+ */
+export function SleepNight({ hours, hr, data, restorative }: SleepStagesProps) {
+  const [selected, setSelected] = React.useState<Stage>("awake")
+  const night = data?.value?.segments.length ? data.value : null
+  const highlight = React.useMemo(() => night?.segments.filter((g) => g.stage === selected), [night, selected])
+  const h = hours?.value ?? null
+  return (
+    <>
+      <SectionShell variant="card" level={2} title="Stages" info={false} aside={h && <span className={ASIDE}>Asleep {hmm(h.asleepMin)}</span>}>
+        {hours && !h ? (
+          <ReasonPlaceholder reason={hours.reason} nightsLeft={hours.nightsLeft} size="md" />
+        ) : night ? (
+          <HypnogramChart night={night} />
+        ) : data?.reason ? (
+          <ReasonPlaceholder reason={data.reason} size="md" />
+        ) : (
+          <EmptyState body={EMPTY} />
+        )}
+      </SectionShell>
+      {h && (
+        <SectionShell
+          variant="card"
+          level={2}
+          title={night ? "Time in each stage" : "Heart rate"}
+          info={false}
+          aside={
+            night && (
+              <span className={cn(ASIDE, "flex items-center gap-2")}>
+                <span aria-hidden className={cn("h-4 w-3.5", RANGE_BOX)} />
+                Typical
+              </span>
+            )
+          }
+        >
+          <div className="space-y-5">
+            {night && <StageRows rows={stageRows(night)} selected={selected} onSelect={setSelected} />}
+            {night && restorative?.value && <RestorativeRow r={restorative.value} />}
+            <div className={cn(night && "border-t border-border pt-4")}>
+              {night && <p className="mb-2 text-sm leading-5 font-semibold">Heart rate, {selected === "rem" ? "REM" : selected} highlighted</p>}
+              <SleepHrChart data={hr} highlight={highlight} />
+            </div>
+          </div>
+        </SectionShell>
+      )}
+    </>
+  )
+}
+
+export function SleepNightSkeleton() {
+  return (
+    <>
+      <SectionShell variant="card" level={2} title="Stages" info={false}>
+        <Skeleton aria-hidden className="h-44 rounded-lg bg-muted/60" />
+      </SectionShell>
+      <SectionShell variant="card" level={2} title="Time in each stage" info={false}>
+        <Skeleton aria-hidden className="h-96 rounded-lg bg-muted/60" />
+      </SectionShell>
+    </>
+  )
+}
+SleepNight.Skeleton = SleepNightSkeleton
 
 function StageRowsSkeleton() {
   return (

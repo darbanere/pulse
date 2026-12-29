@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useTheme } from "@/hooks/use-theme"
 
 /**
@@ -11,6 +11,8 @@ import { useTheme } from "@/hooks/use-theme"
 export function ThemeColor() {
   const { resolvedTheme } = useTheme()
   const pathname = usePathname()
+  // Home's sky changes with the day on screen.
+  const day = useSearchParams().get("d")
   React.useEffect(() => {
     // After paint, so the route's data-ground and the theme class are in the DOM.
     const id = requestAnimationFrame(() => {
@@ -21,6 +23,6 @@ export function ThemeColor() {
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = color))
     })
     return () => cancelAnimationFrame(id)
-  }, [resolvedTheme, pathname])
+  }, [resolvedTheme, pathname, day])
   return null
 }

@@ -68,7 +68,7 @@ export function SelectActivity({ recent, onSelect }: { recent: ActivityKind[]; o
           <ToggleGroupItem
             key={c.key}
             value={c.key}
-            className="relative h-11 rounded-none! bg-transparent! px-2.5 text-xs leading-4 font-bold tracking-[0.1em] text-muted-foreground uppercase after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground after:opacity-0 after:transition-opacity data-[state=on]:text-foreground data-[state=on]:after:opacity-100"
+            className="relative h-11 rounded-none! bg-transparent! px-2.5 text-sm leading-5 font-semibold text-muted-foreground after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground after:opacity-0 after:transition-opacity data-[state=on]:text-foreground data-[state=on]:after:opacity-100"
           >
             {c.label}
           </ToggleGroupItem>
@@ -90,7 +90,7 @@ export function SelectActivity({ recent, onSelect }: { recent: ActivityKind[]; o
                       <button
                         type="button"
                         onClick={() => onSelect(key)}
-                        className="flex h-14 w-full items-center gap-4 rounded-xl bg-foreground/[0.07] px-4 text-left text-[13px] leading-4 font-bold tracking-[0.1em] uppercase outline-none transition-[background-color,scale] duration-150 ease-standard hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
+                        className="flex h-14 w-full items-center gap-4 rounded-xl bg-foreground/[0.07] px-4 text-left text-sm leading-5 font-semibold outline-none transition-[background-color,scale] duration-150 ease-standard hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
                       >
                         <Icon aria-hidden strokeWidth={1.75} className="size-6 text-muted-foreground" />
                         {a.label}
@@ -210,7 +210,7 @@ function AddActivitySheet({ open, onOpenChange, recent, day }: { open: boolean; 
           <button
             type="button"
             onClick={() => setPicking(true)}
-            className="flex h-16 w-full items-center gap-4 rounded-xl bg-foreground/[0.07] px-4 text-left text-[13px] leading-4 font-bold tracking-[0.1em] uppercase outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex h-16 w-full items-center gap-4 rounded-xl bg-foreground/[0.07] px-4 text-left text-sm leading-5 font-semibold outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Icon aria-hidden strokeWidth={1.75} className="size-7 text-muted-foreground" />
             <span className="flex-1">{a?.label ?? "Select activity"}</span>
@@ -361,7 +361,7 @@ function StartActivitySheet({ open, onOpenChange, recent, strainTarget }: { open
                 aria-label={`${a.label}. Choose another activity`}
                 aria-expanded={picking}
                 onClick={() => setPicking((p) => !p)}
-                className="flex h-11 flex-1 items-center gap-3 rounded-lg px-2 text-[15px] leading-5 font-bold tracking-[0.1em] uppercase outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex h-11 flex-1 items-center gap-3 rounded-lg px-2 text-[15px] leading-5 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <Icon aria-hidden strokeWidth={1.75} className="size-6" />
                 <span className="flex-1 text-left">{a.label}</span>
@@ -396,7 +396,7 @@ function StartActivitySheet({ open, onOpenChange, recent, strainTarget }: { open
                   <StrapControl without="The timer works without one: your band’s heart rate scores the activity after the next sync." />
                   {supported && (
                     <div className="space-y-2">
-                      <p id="hr-alert" className="text-xs leading-4 font-bold tracking-[0.1em] uppercase">
+                      <p id="hr-alert" className="text-sm leading-5 font-semibold">
                         Heart-rate alert
                       </p>
                       <ToggleGroup
@@ -432,7 +432,7 @@ function StartActivitySheet({ open, onOpenChange, recent, strainTarget }: { open
                     <span className="font-numeric text-xl leading-7 font-bold tabular-nums">
                       {strainTarget ? `${formatValue("int", strainTarget[0])}–${formatValue("pct", strainTarget[1])}` : MISSING}
                     </span>
-                    <Label htmlFor="start-target" className="flex-1 text-xs leading-4 font-bold tracking-[0.1em] uppercase">
+                    <Label htmlFor="start-target" className="flex-1 text-sm leading-5 font-semibold">
                       Strain target
                     </Label>
                     <Switch id="start-target" checked={target && !!strainTarget} onCheckedChange={setTarget} disabled={!strainTarget} />

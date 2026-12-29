@@ -1,6 +1,7 @@
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DetailShell } from "@/components/shells/DetailShell"
 import { SectionShell } from "@/components/shells/SectionShell"
@@ -66,7 +67,10 @@ export default async function ScoreExplainer({ params }: PageProps<"/more/how-it
           <p className="max-w-[60ch] text-[17px] leading-6 text-pretty">{doc.summary}</p>
           {doc.href && (
             <Button asChild variant="secondary" size="touch" className="shrink-0">
-              <Link href={doc.href}>Open {doc.name}</Link>
+              <Link href={doc.href}>
+                Open {doc.name}
+                <OpenMark />
+              </Link>
             </Button>
           )}
         </div>
@@ -97,7 +101,7 @@ export default async function ScoreExplainer({ params }: PageProps<"/more/how-it
                   <span className="block text-xs leading-4 font-medium text-muted-foreground">Next</span>
                   <span className="block text-[15px] leading-[22px] font-semibold text-balance">{next.name}</span>
                 </span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                <OpenMark />
               </Link>
             )}
           </nav>

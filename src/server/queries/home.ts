@@ -29,6 +29,7 @@ import {
   ok,
   planVM,
   priorStats,
+  usualRecovery,
   type QueryCtx,
   recoveryMetric,
   sleepMetric,
@@ -81,6 +82,7 @@ export async function getHome(day: string, ctx: QueryCtx): Promise<HomeVM> {
   const sleep = sleepMetric(row, isToday);
   const strain = strainMetric(row);
   const target = row?.strainTarget?.reason === null ? ([row.strainTarget.low, row.strainTarget.high] as [number, number]) : null;
+  const need = nightNeedMin(row?.sleep);
   const firstReason = [recovery, sleep, strain].find((m) => m.value == null);
 
   const strip: HomeVM["strip"] = [];
@@ -94,6 +96,8 @@ export async function getHome(day: string, ctx: QueryCtx): Promise<HomeVM> {
     dials: {
       sleep,
       recovery,
+      recoveryUsual: usualRecovery(rows, day),
+      sleepMin: row?.sleep?.main && need ? { asleep: row.sleep.main.asleepMin, need } : null,
       strain,
       strainTarget: target,
       soFar: isToday,

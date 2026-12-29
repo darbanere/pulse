@@ -12,11 +12,13 @@ import {
   loadDays,
   none,
   ok,
+  meanSd,
   priorStats,
   type QueryCtx,
   recoveryBand,
   recoveryMetric,
   todayOf,
+  usualRecovery,
   dayStrainOf,
   vitalReason,
 } from "./common";
@@ -38,7 +40,7 @@ export async function getRecovery(day: string, ctx: QueryCtx): Promise<RecoveryV
   const [rows, exs] = await Promise.all([loadDays(ctx, addDays(day, -(window + 30)), day), exercisesBetween(ctx, addDays(day, -window), day)]);
   const row = rows.get(day);
   const recovery = recoveryMetric(row, isToday);
-  const cs = contributors(row, isToday);
+  const cs = contributors(row, isToday).map((c) => (c.key === "sleep" ? { ...c, baseline: typicalSleep(rows, day) } : c));
 
   // Today against the prior 30 days, the reference app's rows: no unit but %, each opening its Trend View.
   const summary: KeyStat[] = (["hrv", "rhr", "resp", "sleep"] as const).map((key) => {
@@ -61,12 +63,20 @@ export async function getRecovery(day: string, ctx: QueryCtx): Promise<RecoveryV
     day,
     isToday,
     recovery,
+    usual: usualRecovery(rows, day),
     band: recovery.value != null ? recoveryBand(recovery.value) : null,
     contributors: cs,
     summary,
     insight: recovery.value != null ? screenInsight(cs, recovery.value) : null,
     behaviors: recovery.value == null ? [] : behaviors(rows, exs, day, ctx.timeZone),
   };
+}
+
+/** The night the score measures Sleep Performance against: the mean of the last 60 scored nights (pipeline/engine.ts). */
+function typicalSleep(rows: Map<string, DayRow>, day: string): Contributor["baseline"] {
+  const nights = [...rows.values()].filter((r) => r.day < day && finite(r.sleep?.performance)).sort((a, b) => b.day.localeCompare(a.day)).slice(0, 60);
+  const { mean, sd } = meanSd(nights.map((r) => r.sleep?.performance));
+  return mean == null ? null : { mean, sd: sd ?? sleepPerfScale * 100 };
 }
 
 /** Each row's value on a day, for its prior 30-day mean (the same inputs the score uses, else the raw nightly value). */

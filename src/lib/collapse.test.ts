@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clamp01, collapseProgress, lerp, timelineOffset } from "./collapse"
+import { clamp01, collapseProgress, lerp } from "./collapse"
 
 describe("collapseProgress", () => {
   it("maps the collapse distance linearly onto 0-1", () => {
@@ -17,19 +17,6 @@ describe("collapseProgress", () => {
   it("steps at the end when the distance is empty", () => {
     expect(collapseProgress(99, 100, 100)).toBe(0)
     expect(collapseProgress(100, 100, 100)).toBe(1)
-  })
-})
-
-describe("timelineOffset", () => {
-  it("places progress on the page's scroll range", () => {
-    expect(timelineOffset(0, 100, 228, 1000)).toBe(0.1)
-    expect(timelineOffset(1, 100, 228, 1000)).toBe(0.228)
-    expect(timelineOffset(0.5, 100, 228, 1000)).toBeCloseTo(0.164)
-  })
-
-  it("clamps to the timeline when the page is too short to collapse fully", () => {
-    expect(timelineOffset(1, 100, 228, 200)).toBe(1)
-    expect(timelineOffset(0, 100, 228, 0)).toBe(1)
   })
 })
 

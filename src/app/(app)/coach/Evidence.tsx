@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { ArrowUpRight } from "lucide-react"
+import { OpenMark } from "@/components/metrics/primitives"
 import type { CoachOutputs } from "@/server/coach/tools"
 import { KeyStatRow } from "@/components/metrics/KeyStatRow"
 import { Sparkline } from "@/components/metrics/Sparkline"
@@ -27,7 +27,7 @@ const span = (d: { start: string; end: string }) => `${date(d.start)} to ${date(
 
 /** "Open", under the card that already names what it opens; `bare`, with no card above, the link names it. */
 function BasedOn({ href, children, bare }: { href: string; children: string; bare?: boolean }) {
-  return <Link href={href} aria-label={`Open ${children}`} className="relative inline-flex items-center gap-1.5 text-[12px] leading-4 text-coach-text after:absolute after:-inset-3 hover:underline underline-offset-4">{bare ? children : "Open"}<ArrowUpRight aria-hidden className="size-3.5" /></Link>
+  return <Link href={href} aria-label={`Open ${children}`} className="relative inline-flex items-center gap-1.5 text-[12px] leading-4 text-coach-text after:absolute after:-inset-3 hover:underline underline-offset-4">{bare ? children : "Open"}<OpenMark /></Link>
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {

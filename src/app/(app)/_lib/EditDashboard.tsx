@@ -79,7 +79,7 @@ export function EditDashboard({ keys, empty = [] }: EditDashboardProps) {
         variant="ghost"
         aria-label="Customize My Dashboard"
         onClick={start}
-        className="relative -mr-2 h-8 gap-1.5 rounded-full px-2 text-xs leading-4 font-bold tracking-[0.1em] text-foreground uppercase after:absolute after:-inset-y-1.5 hover:bg-foreground/[0.06]"
+        className="relative -mr-2 h-8 gap-1.5 rounded-full px-2 text-sm leading-5 font-semibold text-foreground after:absolute after:-inset-y-1.5 hover:bg-foreground/[0.06]"
       >
         Customize
         <Pencil aria-hidden strokeWidth={1.75} className="size-4" />

@@ -97,7 +97,7 @@ export function EditHome({ layout }: { layout: HomeLayout }) {
           <Button
             variant="ghost"
             onClick={reset}
-            className="relative -mr-2 h-8 rounded-full px-2 text-xs leading-4 font-bold tracking-[0.1em] text-foreground uppercase after:absolute after:-inset-y-1.5 hover:bg-foreground/[0.06]"
+            className="relative -mr-2 h-8 rounded-full px-2 text-sm leading-5 font-semibold text-foreground after:absolute after:-inset-y-1.5 hover:bg-foreground/[0.06]"
           >
             Reset
           </Button>
