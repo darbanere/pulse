@@ -5,10 +5,10 @@ import type { Shot } from "../data/metrics"
 const files = import.meta.glob<string>("../kit/screens/*.html", { query: "?raw", import: "default", eager: true })
 
 const ALT: Record<string, string> = {
-  home: "Home: the Sleep, Recovery and Strain dials, the Health and Stress Monitor cards and the day's activities",
-  recovery: "Recovery: today's score and its contributors (HRV, resting heart rate, breathing, sleep, skin temperature) against your baselines",
-  strain: "Strain: the day's Strain as a percentage, the Strain Target range, heart rate zones and steps",
-  sleep: "Sleep: Sleep Performance, with hours against need, consistency, efficiency and restorative sleep",
+  home: "Home: today's Recovery and what it compares with, the Sleep and Strain tiles, then heart rate, the Health Monitor and the Stress Monitor",
+  recovery: "Recovery: today's score and what shaped it (HRV, breathing, resting heart rate, sleep) against your usual, then the last 7 days",
+  strain: "Strain: the day's Strain as a percentage, the Strain Target range, the last 7 days and the day's activities",
+  sleep: "Sleep: Sleep Performance with hours slept of hours needed, the night's stages and the time in each",
   health: "Health: Pulse Age and Pace of Aging, with the Health Monitor below",
   "health-monitor": "Health Monitor: last night's vitals against your normal range, heart rhythm and measurements",
   journal: "Journal: the week strip, the Log for water, food, weight and mood, and the evening check-in",
@@ -20,17 +20,15 @@ const ALT: Record<string, string> = {
   coach: "Coach: a question about today's Recovery, answered with the day's scores and what moved them",
 }
 
-export type Part = `dial-${"sleep" | "recovery" | "strain"}`
-
-/** One captured screen (or dial): its markup and the size it was laid out at. */
-export function screen(s: Shot | Part) {
+/** One captured screen: its markup and the size it was laid out at. */
+export function screen(s: Shot) {
   const html = files[`../kit/screens/${s}.html`]
   if (!html) throw new Error(`Missing src/kit/screens/${s}.html: run \`pnpm screens\``)
   const [, w, h] = /--kit-w:(\d+)px;--kit-h:(\d+)px/.exec(html)!.map(Number)
   // The colour at the top of a phone screen, for the frame's status bar above it.
   const top = /--kit-top:(#[0-9a-f]{6})/.exec(html)?.[1]
   const [device, ...rest] = s.split("-")
-  const alt = device === "dial" ? "" : `Pulse on a ${device}. ${ALT[rest.join("-")]}`
+  const alt = `Pulse on a ${device}. ${ALT[rest.join("-")]}`
   return { html, width: w, height: h, alt, top }
 }
 

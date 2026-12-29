@@ -8,7 +8,7 @@ To retake them, run the app in demo mode (`DATA_SOURCE=demo TZ=Asia/Kolkata pnpm
 
 | Home | Recovery | Strain |
 | :---: | :---: | :---: |
-| ![Home: sleep, recovery and strain dials](screenshots/phone-home.png) | ![Recovery](screenshots/phone-recovery.png) | ![Strain](screenshots/phone-strain.png) |
+| ![Home: Recovery first, then Sleep and Strain](screenshots/phone-home.png) | ![Recovery](screenshots/phone-recovery.png) | ![Strain](screenshots/phone-strain.png) |
 
 | Sleep | Health | Health Monitor |
 | :---: | :---: | :---: |

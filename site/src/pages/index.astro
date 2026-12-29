@@ -10,7 +10,6 @@ import { COMPARISONS } from "../data/compare"
 import { REPO, SETUP_GUIDE, LICENSE_URL, CONTACT_EMAIL, MOBILE_REPO, MOBILE_DOWNLOAD } from "../config"
 import { faqPage, softwareApp } from "../lib/schema"
 import type { Shot } from "../data/metrics"
-import type { Part } from "../lib/screens"
 
 const title = "Pulse: recovery and strain from your Google Health data"
 const description =
@@ -31,23 +30,24 @@ const href = (appSlug: string) => {
   return m ? metricPath(m) : "/metrics/"
 }
 
-// The home screen's three dials: the app's own large dials from the demo, each with a line and its metric page.
-const dials: { part: Part; name: string; line: string; href: string }[] = [
-  { part: "dial-sleep", name: "Sleep", line: "How well last night’s sleep met your need.", href: href("sleep") },
-  { part: "dial-recovery", name: "Recovery", line: "How ready your body is to take on strain today.", href: href("recovery") },
-  { part: "dial-strain", name: "Strain", line: "The load of your day, as a percentage.", href: href("strain") },
+// The three scores, each the top of its own phone screen, with a line and its metric page.
+const SCORE_TOP: [number, number] = [56, 200]
+const scores: { shot: Shot; name: string; line: string; href: string }[] = [
+  { shot: "phone-recovery", name: "Recovery", line: "How ready your body is to take on strain today.", href: href("recovery") },
+  { shot: "phone-sleep", name: "Sleep", line: "How well last night’s sleep met your need.", href: href("sleep") },
+  { shot: "phone-strain", name: "Strain", line: "The load of your day, as a percentage.", href: href("strain") },
 ]
 
 // The feature bento: each tile shows one real card of the app (a band of a captured phone screen, in capture pixels).
 type Tile = { name: string; line: string; shot: Shot; crop: [number, number]; tone: string; area: string }
 const tiles: Tile[] = [
-  { area: "age", name: "Pulse Age", line: "How old your body is behaving, and whether that is speeding up or slowing down.", shot: "phone-healthspan", crop: [126, 560], tone: "255 167 34" },
-  { area: "rec", name: "Recovery, explained", line: "HRV, resting heart rate, breathing and sleep, read against your last 60 days.", shot: "phone-recovery", crop: [358, 436], tone: "22 236 6" },
-  { area: "str", name: "Strain Target", line: "A range for today, set by how recovered you are.", shot: "phone-strain", crop: [360, 434], tone: "0 147 231" },
-  { area: "sts", name: "Stress Monitor", line: "Your stress through the day, on a 0 to 100 scale.", shot: "phone-stress", crop: [84, 440], tone: "103 174 230" },
+  { area: "age", name: "Pulse Age", line: "How old your body is behaving, and whether that is speeding up or slowing down.", shot: "phone-healthspan", crop: [84, 612], tone: "255 167 34" },
+  { area: "rec", name: "Recovery, explained", line: "HRV, resting heart rate, breathing and sleep against your usual, with the points each one moved.", shot: "phone-recovery", crop: [276, 412], tone: "22 236 6" },
+  { area: "str", name: "Strain Target", line: "A range for today, set by how recovered you are.", shot: "phone-strain", crop: [276, 300], tone: "0 147 231" },
+  { area: "sts", name: "Stress Monitor", line: "Your stress through the day, on a 0 to 100 scale.", shot: "phone-stress", crop: [120, 420], tone: "103 174 230" },
   { area: "jrn", name: "Journal", line: "Log water, food, weight and mood, synced both ways with Google Health, answer the questions you pick from fifty behaviours, and see what moves tomorrow’s Recovery.", shot: "phone-journal", crop: [44, 560], tone: "0 241 159" },
-  { area: "hrt", name: "Health Monitor", line: "Last night’s vitals against your normal range, with ECG readings and irregular rhythm notifications below.", shot: "phone-health-monitor", crop: [40, 440], tone: "255 90 106" },
-  { area: "trd", name: "Trends", line: "Any metric over any stretch of your history, beside a second one, with your records.", shot: "phone-trends", crop: [192, 420], tone: "0 147 231" },
+  { area: "hrt", name: "Health Monitor", line: "Last night’s vitals against your normal range, with ECG readings and irregular rhythm notifications below.", shot: "phone-health-monitor", crop: [332, 440], tone: "255 90 106" },
+  { area: "trd", name: "Trends", line: "Any metric over any stretch of your history, beside a second one, with your records.", shot: "phone-trends", crop: [148, 420], tone: "0 147 231" },
   { area: "rep", name: "Reports", line: "A weekly and monthly read of how it went.", shot: "phone-reports", crop: [132, 560], tone: "123 161 187" },
 ]
 
@@ -168,25 +168,24 @@ const schema = [softwareApp(Astro.site!, description), faqPage(faq)]
     </div>
   </section>
 
-  <!-- The three dials, on one panel. -->
+  <!-- The three scores, on one panel. -->
   <section class="wrap sec" aria-labelledby="dials-h" data-reveal>
     <div class="dials panel" data-observe>
       <div class="dials-head">
         <h2 id="dials-h">Three numbers each morning.</h2>
-        <p class="lede">Sleep, Recovery and Strain open the app, each scored against your own baselines.</p>
+        <p class="lede">Recovery, Sleep and Strain open the app, each scored against your own baselines.</p>
       </div>
       <ul class="dial-list">
         {
-          dials.map((d) => (
-            <li>
-              <a class="dial" href={d.href}>
-                <Device shot={d.part} class="ring" />
-                <span class="d-name">
-                  {d.name}
-                  <Icon name="arrow-up-right" class="d-arrow" stroke={2} />
-                </span>
-                <span class="d-line">{d.line}</span>
+          scores.map((d) => (
+            <li class="dial">
+              {/* The link sits beside the screen, not around it: the captured markup holds links of its own. */}
+              <Device shot={d.shot} crop={SCORE_TOP} class="score-top" />
+              <a class="d-name" href={d.href}>
+                {d.name}
+                <Icon name="arrow-up-right" class="d-arrow" stroke={2} />
               </a>
+              <span class="d-line">{d.line}</span>
             </li>
           ))
         }
@@ -438,31 +437,14 @@ const schema = [softwareApp(Astro.site!, description), faqPage(faq)]
 </Base>
 
 <script>
-  // Small, progressive: the page reads complete without it. `[data-reveal]` blocks fade up once seen, the dials draw
-  // and count up, and the step crossing the middle of the viewport picks the laptop screen.
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-  const ease = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t))
-
-  function countUp(el: HTMLElement) {
-    const target = Number(el.dataset.count)
-    const digits = (el.dataset.count!.split(".")[1] ?? "").length
-    if (still || !Number.isFinite(target)) return
-    const t0 = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - t0) / 1400)
-      el.textContent = (target * ease(t)).toFixed(digits)
-      if (t < 1) requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-  }
-
+  // Small, progressive: the page reads complete without it. `[data-reveal]` blocks fade up once seen,
+  // and the step crossing the middle of the viewport picks the laptop screen.
   const seen = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue
         const el = e.target as HTMLElement
         el.classList.add("in")
-        el.querySelectorAll<HTMLElement>("[data-count]").forEach(countUp)
         seen.unobserve(el)
       }
     },
@@ -637,43 +619,37 @@ const schema = [softwareApp(Astro.site!, description), faqPage(faq)]
     padding: 0;
     list-style: none;
   }
-  .dial-list li + li {
-    box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
-  }
   .dial {
+    position: relative;
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 6px;
-    padding: 8px 20px;
+    padding: 8px 12px;
     text-align: center;
-    text-decoration: none;
   }
-  .dial :global(.ring) {
-    width: min(100%, 168px);
+  .dial :global(.score-top) {
+    width: 100%;
     margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 16px;
     transition: scale 200ms var(--ease-out-expo);
   }
-  .dial:hover :global(.ring) {
+  .dial:hover :global(.score-top) {
     scale: 1.03;
   }
-  @property --sweep {
-    syntax: "<angle>";
-    inherits: false;
-    initial-value: 360deg;
-  }
-  .dial :global([data-dial-part="ring"] > [data-slot="chart"]:nth-child(2)) {
-    mask-image: conic-gradient(#000 var(--sweep), transparent 0);
-    transition: --sweep 1400ms var(--ease-out-expo);
-  }
-  :global(html.js) .dials:not(.in) .dial :global([data-dial-part="ring"] > [data-slot="chart"]:nth-child(2)) {
-    --sweep: 0deg;
-  }
   .d-name {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     font-weight: 650;
     font-size: 1.125rem;
+  }
+  .d-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
   .d-name :global(.d-arrow),
   .m-name :global(.m-arrow),
@@ -1500,17 +1476,17 @@ const schema = [softwareApp(Astro.site!, description), faqPage(faq)]
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
     }
     .dial {
-      grid-template-columns: 96px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       justify-items: start;
       align-items: center;
       gap: 2px 20px;
       padding: 16px 0;
       text-align: left;
     }
-    .dial :global(.ring) {
+    .dial :global(.score-top) {
       grid-row: span 2;
-      width: 96px;
       margin: 0;
+      border-radius: 12px;
     }
     .d-name {
       align-self: end;

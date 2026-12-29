@@ -12,7 +12,7 @@ Daily scores from what your Fitbit or Pixel Watch syncs to Google Health. Built 
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](LICENSE)
 [![Website](https://img.shields.io/badge/site-pulse.portlabs.in-00f19f)](https://pulse.portlabs.in)
 
-<img src="docs/screenshots/phone-home.png" alt="Pulse on a phone: sleep, recovery and strain dials" width="30%">
+<img src="docs/screenshots/phone-home.png" alt="Pulse on a phone: Recovery first, then Sleep and Strain" width="30%">
 <img src="docs/screenshots/phone-health-monitor.png" alt="Pulse on a phone: the Health Monitor" width="30%">
 <img src="docs/screenshots/phone-journal.png" alt="Pulse on a phone: the Journal" width="30%">
 
