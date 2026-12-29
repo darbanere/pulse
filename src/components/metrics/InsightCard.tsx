@@ -1,8 +1,7 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { ArrowRight } from "lucide-react"
 import { SkeletonText } from "@/components/ui/skeleton"
-import { TEXT_LINK } from "./primitives"
+import { OpenMark, TEXT_LINK } from "./primitives"
 
 export type InsightCardProps = {
   title?: string
@@ -13,9 +12,9 @@ export type InsightCardProps = {
 }
 
 // 16 px card, 1 px gradient hairline, so the inner radius is 15 px (spec §2.4).
-const FRAME = "rounded-2xl bg-linear-to-r from-insight-from to-insight-to p-px"
+const FRAME = "rounded-2xl bg-linear-to-r from-insight-from to-insight-to p-px in-data-glass:bg-linear-to-b in-data-glass:from-card-top in-data-glass:to-card in-data-glass:shadow-card"
 // A flex column filling the frame: stretched beside a taller card (Journal, SYM3), the action sits at the foot.
-const INNER = "flex h-full flex-col gap-2 rounded-[15px] bg-inset p-4"
+const INNER = "flex h-full flex-col gap-2 rounded-[15px] bg-inset p-4 in-data-glass:bg-transparent"
 
 /** the reference app's coach card with the 1 px gradient hairline (spec §5.15). Not rendered when empty. */
 export function InsightCard({ title, body, action }: InsightCardProps) {
@@ -32,7 +31,7 @@ export function InsightCard({ title, body, action }: InsightCardProps) {
             className={cn(TEXT_LINK, "mt-auto")}
           >
             {action.label}
-            <ArrowRight aria-hidden className="size-3.5" strokeWidth={2} />
+            <OpenMark />
           </Link>
         )}
       </div>

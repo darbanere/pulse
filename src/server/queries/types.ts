@@ -126,6 +126,10 @@ export type HomeVM = {
   dials: {
     sleep: Metric<number>;
     recovery: Metric<number>;
+    /** Mean Recovery of the 30 days before; null with fewer than `USUAL_MIN_DAYS` scored. */
+    recoveryUsual: number | null;
+    /** Last night's minutes asleep against the need Sleep is scored on. */
+    sleepMin: { asleep: number; need: number } | null;
     /** Percent of a full day's load; can pass 100. */
     strain: Metric<number>;
     strainTarget: [number, number] | null;
@@ -177,6 +181,8 @@ export type RecoveryVM = {
   day: string;
   isToday: boolean;
   recovery: Metric<number>;
+  /** Mean Recovery of the 30 days before; null with too few scored days. */
+  usual: number | null;
   band: Band | null;
   /** The score's inputs with their baselines and points (the coach reads them). */
   contributors: Contributor[];

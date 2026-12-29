@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { deltaTone, type ChipTone, type DeltaDir, type GoodDirection, type Tone } from "@/lib/bands"
 import { formatValue, MISSING, statSentence, type FormatKey } from "@/lib/format"
@@ -7,7 +6,7 @@ import { reasonCopy, type Metric, type ReasonCode } from "@/lib/reasons"
 import { CARD_MATERIAL } from "@/components/ui/card"
 import { SkeletonText } from "@/components/ui/skeleton"
 import { MetricState, type MetricMeta } from "@/components/shells/MetricState"
-import { CAPTION, DeltaMark, LABEL, MetricTags, StatusChip, ValueUnit } from "./primitives"
+import { CAPTION, DeltaMark, LABEL, MetricTags, OpenMark, StatusChip, ValueUnit } from "./primitives"
 import { Sparkline } from "./Sparkline"
 
 export type SleepStatus = "poor" | "sufficient" | "optimal"
@@ -39,7 +38,7 @@ export type KeyStatRowProps = {
   className?: string
 }
 
-const TILE_LABEL = "text-[10px] leading-3 font-bold tracking-[0.1em] uppercase"
+const TILE_LABEL = "text-xs leading-4 font-semibold"
 const TILE_CHIP = "min-h-5 px-1.5 py-0.5 text-[11px] leading-4"
 const STATUS_ACTIVE: Record<SleepStatus, string> = {
   poor: "bg-warning",
@@ -136,13 +135,15 @@ function Row({ p, c }: { p: KeyStatRowProps; c: Computed }) {
             </span>
           )}
         </span>
-        {p.href && p.variant !== "card" && <ChevronRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />}
+        {p.href && !c.loading && <OpenMark />}
       </span>
     </Frame>
   )
 }
 
 function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
+  // On Home's glass a tile that opens something says so; the Health Monitor's narrow tiles have no room for the mark.
+  const opens = !c.loading && !!(p.href || p.onSelect)
   const flagged = !c.reason && !c.loading && (p.chip?.tone === "warning" || p.chip?.tone === "alert")
   const sentence = c.loading
     ? ""
@@ -182,6 +183,7 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
           <span className="flex items-center gap-2.5">
             {p.icon && <span className="grid size-5 shrink-0 place-items-center text-muted-foreground [&_svg]:size-5 [&_svg]:stroke-[1.5]">{p.icon}</span>}
             {p.label ? <span className={cn(TILE_LABEL, "line-clamp-3 min-w-0 text-foreground-secondary")}>{p.label}</span> : <SkeletonText className={cn(TILE_LABEL, "w-24")} />}
+            {opens && <OpenMark className={cn("ml-auto hidden in-data-glass:grid", p.wide === true && "hidden!", p.wide === "md" && "max-md:hidden!", p.wide === "xl" && "max-xl:hidden!")} />}
           </span>
           <span className="mt-auto flex flex-col items-start gap-2">
             {c.loading ? (
@@ -249,6 +251,7 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
             )}
           </span>
         )}
+        {opens && p.wide && <OpenMark className={cn("hidden in-data-glass:grid", p.wide === "md" && "md:hidden!", p.wide === "xl" && "xl:hidden!")} />}
       </span>
     </Frame>
   )

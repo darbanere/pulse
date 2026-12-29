@@ -1,3 +1,4 @@
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
 import { rangeLabel } from "@/lib/format"
 import { getWeeklyPlan } from "@/server/queries/weeklyPlan"
@@ -35,9 +36,11 @@ export default async function WeeklyPlanPage({ searchParams }: PageProps<"/weekl
           <div className="grid grid-cols-2 gap-3">
             <Link href={GOALS_SETTINGS} className={CARD_BUTTON}>
               Edit targets
+              <OpenMark />
             </Link>
             <Link href="/health/healthspan" className={CARD_BUTTON}>
               Pulse Age
+              <OpenMark />
             </Link>
           </div>
         </div>

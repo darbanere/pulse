@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 export const CARD = "flex min-h-14 items-center gap-3 rounded-xl bg-foreground/[0.07] pl-4"
 /** The same card as a button in the list of things to add. */
 export const ADD_CARD = cn(CARD, "w-full pr-3 text-left transition-[background-color,scale] duration-150 ease-standard outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]")
-export const NAME = "min-w-0 flex-1 text-[13px] leading-4 font-bold tracking-[0.1em] text-balance uppercase"
+export const NAME = "min-w-0 flex-1 text-sm leading-5 font-semibold text-balance"
 export const ICON = "grid size-5 shrink-0 place-items-center text-muted-foreground [&_svg]:size-5 [&_svg]:stroke-[1.75]"
 
 const moveTo = <T,>(items: T[], from: number, to: number) => {

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { Scene } from "./Scene"
 import { Wordmark } from "@/components/brand/Wordmark"
 
 /**
@@ -19,7 +20,8 @@ export function AuthShell({
   className?: string
 }) {
   return (
-    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip md:justify-center md:py-24">
+    <div data-glass="" className="relative isolate flex min-h-dvh flex-col overflow-x-clip md:justify-center md:py-24">
+      <Scene scene="calm" />
       <header className="flex justify-center pt-[max(var(--inset-top),32px)] pb-2 md:absolute md:inset-x-0 md:top-0 md:pt-12">
         <Wordmark className="h-4 text-foreground" />
       </header>

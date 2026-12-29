@@ -67,10 +67,10 @@ function Chart({ s, variant }: { s: StressSeries; variant: "full" | "spark" }) {
           // The hours, then the time now in bold at the end of the line (dashboard-tiles-new-metrics), clear of the last hour.
           ticks={full ? (s.now ? [...hourTicks(first, last, 6, tz).filter((t) => last - t >= 5 * 3_600_000), s.now] : hourTicks(first, last, 4, tz)) : undefined}
           tickFormatter={(v: number) => at(v, tz)}
-          tick={full && s.now ? (p: { x?: number | string; y?: number | string; payload?: { value: number } }) => <NowTick {...p} first={first} now={s.now!} tz={tz} /> : undefined}
           interval={s.now ? 0 : "equidistantPreserveStart"}
           minTickGap={24}
           {...AXIS}
+          tick={full && s.now ? (p: { x?: number | string; y?: number | string; payload?: { value: number } }) => <NowTick {...p} first={first} now={s.now!} tz={tz} /> : AXIS.tick}
         />
         <YAxis domain={[0, 100]} ticks={[0, 30, 60, 100]} tickFormatter={(v: number) => formatValue("int", v)} width={28} hide={!full} {...AXIS} tickMargin={4} />
         {full && (

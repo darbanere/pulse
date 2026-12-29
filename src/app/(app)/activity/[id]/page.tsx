@@ -118,7 +118,7 @@ export default async function ActivityPage({ params }: PageProps<"/activity/[id]
   )
 }
 
-const STAT_LABEL = "text-xs leading-4 font-bold tracking-[0.1em] text-foreground-secondary uppercase"
+const STAT_LABEL = "text-sm leading-5 font-semibold text-foreground-secondary"
 /** Where the heart-rate zones are set. */
 const HR_SETTINGS = "/settings?s=goals"
 

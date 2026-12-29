@@ -17,9 +17,9 @@ import { CAPTION } from "../_lib/view"
 export const metadata = { title: "Activities", description: "Every workout, newest first, grouped by day with its Strain." }
 
 const KIND_LABEL: Record<ActivityKind, string> = { run: "Runs", ride: "Rides", walk: "Walks", strength: "Strength", workout: "Workouts" }
-const STAT_LABEL = "text-xs leading-4 font-bold tracking-[0.1em] text-foreground-secondary uppercase"
+const STAT_LABEL = "text-sm leading-5 font-semibold text-foreground-secondary"
 const PILL =
-  "relative grid h-9 shrink-0 place-items-center rounded-full px-4 after:absolute after:-inset-y-1 text-xs font-bold tracking-[0.1em] uppercase outline-none transition-[background-color,color] duration-150 ease-standard focus-visible:ring-3 focus-visible:ring-ring/50"
+  "relative grid h-9 shrink-0 place-items-center rounded-full px-4 after:absolute after:-inset-y-1 text-xs font-semibold outline-none transition-[background-color,color] duration-150 ease-standard focus-visible:ring-3 focus-visible:ring-ring/50"
 
 type Query = { days: number; kind: ActivityKind | null }
 const href = ({ days, kind }: Query) => {
@@ -84,7 +84,7 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/activ
               href={href({ days: days + ACTIVITY_PAGE_DAYS, kind })}
               replace
               scroll={false}
-              className="mx-auto grid h-11 place-items-center rounded-full px-5 text-xs font-bold tracking-[0.1em] text-foreground/85 uppercase outline-none transition-[background-color,color] duration-150 ease-standard hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="mx-auto grid h-11 place-items-center rounded-full px-5 text-xs font-semibold text-foreground/85 outline-none transition-[background-color,color] duration-150 ease-standard hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               Show older
             </Link>

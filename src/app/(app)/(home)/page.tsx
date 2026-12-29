@@ -1,25 +1,26 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
-import { ArrowDown, CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Plus, Sun, TriangleAlert } from "lucide-react"
+import { ArrowDown, CalendarRange, Check, CircleAlert, Info, Lightbulb, Moon, Plus, Sun, TriangleAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { isDashboardKey } from "@/lib/dashboard"
 import { FEATURES } from "@/lib/features"
-import { clock, DAY, formatDay, formatValue, rangeLabel, type TimeFormat } from "@/lib/format"
+import { clock, DAY, formatDay, formatValue, hmm, rangeLabel, type TimeFormat } from "@/lib/format"
 import type { HomeModule } from "@/lib/homeLayout"
 import { dayHref, activityHref, napHref } from "@/lib/url"
-import { Wordmark } from "@/components/brand/Wordmark"
 import { StrainRecoveryChart } from "@/components/charts/StrainRecoveryChart"
 import { StressChart } from "@/components/charts/StressChart"
 import { ActivityCard } from "@/components/metrics/ActivityCard"
 import { DetectedRow } from "@/components/metrics/ActivityCost"
 import { KeyStatRow } from "@/components/metrics/KeyStatRow"
 import { ReasonPlaceholder } from "@/components/metrics/ReasonPlaceholder"
-import { ScoreDial } from "@/components/metrics/ScoreDial"
+import { ScoreHero } from "@/components/metrics/ScoreHero"
+import { ScoreTile } from "@/components/metrics/ScoreTile"
 import { SleepCard } from "@/components/metrics/SleepCard"
-import { CARD_BUTTON, MetricTags } from "@/components/metrics/primitives"
+import { CARD_BUTTON, MetricTags, OpenMark } from "@/components/metrics/primitives"
 import { EmptyState } from "@/components/shells/EmptyState"
 import { InfoCardTrigger } from "@/components/shells/InfoButton"
-import { HEADER_SENTINEL, HOME_DIALS, HOME_DIALS_CLASS } from "@/lib/header-state"
+import { recoveryScene, targetPhrase, usualPhrase } from "@/lib/scene"
+import { HEADER_SENTINEL } from "@/lib/header-state"
 import { PageShell } from "@/components/shells/PageShell"
 import { SectionShell } from "@/components/shells/SectionShell"
 import { SheetTrigger } from "@/components/shells/SheetTrigger"
@@ -46,9 +47,9 @@ import { CAPTION, LABEL, statProps, stressSeries } from "../_lib/view"
 export const metadata = { title: "Today", description: "Today’s Sleep, Recovery and Strain at a glance." }
 
 const STRESS_TONE: Record<StressLevel, { chip: string; text: string; word: string }> = {
-  low: { chip: "bg-stress-low/15 text-stress-low-text", text: "text-stress-low-text", word: "Low" },
-  medium: { chip: "bg-stress-medium/15 text-stress-medium-text", text: "text-stress-medium-text", word: "Medium" },
-  high: { chip: "bg-stress-high/15 text-stress-high-text", text: "text-stress-high-text", word: "High" },
+  low: { chip: "bg-stress-low/15 text-stress-low-text in-data-glass:text-foreground", text: "text-stress-low-text", word: "Low" },
+  medium: { chip: "bg-stress-medium/15 text-stress-medium-text in-data-glass:text-foreground", text: "text-stress-medium-text", word: "Medium" },
+  high: { chip: "bg-stress-high/15 text-stress-high-text in-data-glass:text-foreground", text: "text-stress-high-text", word: "High" },
 }
 const CHIP_BOX = "grid h-7 min-w-7 shrink-0 place-items-center rounded-md px-1"
 /** The 56 px gradient banner rows: day outlook / review and week in review (spec §7.1 7a, 10). */
@@ -66,7 +67,7 @@ const NO_BAND_INFO = {
 const ICON_LINK =
   "relative grid size-8 place-items-center rounded-md text-foreground-secondary transition-[color] duration-150 ease-standard outline-none after:absolute after:-inset-1.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
 
-/** Home `/` (spec §7.1): the dials, then the sections in the person's order (Edit Home). */
+/** Home `/` (spec §7.1, docs/design/glass-home.md): the hero and two tiles, then the sections in the person's order (Edit Home). */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { d, today, timeZone, timeFormat, ctx } = await pageDay(searchParams as SearchParams, "/")
   const [vm, layout, noJournal, hr, jar] = await Promise.all([
@@ -123,7 +124,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         fill
         action={
           <Link href={at("/sleep#planner")} aria-label="Open Sleep Planner" className={ICON_LINK}>
-            <ChevronRight aria-hidden className="size-[18px]" strokeWidth={1.75} />
+            <OpenMark />
           </Link>
         }
       >
@@ -174,7 +175,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <span className="shrink-0 font-numeric text-xs leading-4 font-medium text-foreground-secondary tabular-nums">
           {rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}
         </span>
-        <ChevronRight aria-hidden className="size-5 shrink-0 text-foreground-secondary" strokeWidth={1.75} />
+        <OpenMark />
       </Link>
     ),
   }
@@ -183,54 +184,55 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     <PageShell
       title="Home"
       layout="home"
+      scene={recoveryScene(dials.recovery.value)}
       rings={{
         sleep: { value: dials.sleep.value, href: at("/sleep") },
         recovery: { value: dials.recovery.value, href: at("/recovery") },
         strain: { value: dials.strain.value, href: at("/strain") },
       }}
     >
-      <HomeBlocks dials={<Dials vm={vm} at={at} />} layout={layout} modules={modules} />
-      <EditHome layout={layout} />
+      <HomeBlocks hero={<Hero vm={vm} at={at} />} scores={<Scores vm={vm} at={at} />} layout={layout} modules={modules} footer={<EditHome layout={layout} />} />
     </PageShell>
   )
 }
 
-/** The wordmark and the three dials, then the one line that says why a dial is empty. */
-function Dials({ vm, at }: { vm: HomeVM; at: (href: string) => string }) {
-  const { dials } = vm
+/** The lead: Recovery on the scene. With no score it says why; a day with phone data but no band explains itself in a card. */
+function Hero({ vm, at }: { vm: HomeVM; at: (href: string) => string }) {
+  const { recovery, recoveryUsual } = vm.dials
   return (
-    // Phone: the wordmark sits right under the header's fade, 52 px below the date pill as in the reference app
-    // [latest-home-top-2], [latest-home-top-3] (spec §11 F1); HomeBlocks' -mt-2 cancels the column's own 8 px.
-    <div className="space-y-3 md:space-y-4">
-      <span aria-hidden className="flex justify-center text-foreground-secondary">
-        <Wordmark className="h-[17px]" />
-      </span>
-      {/* The dials shrink into the header's ring row as this row scrolls under it (spec §4.3, HomeHeader). Their tags are on their own pages. */}
-      <div {...{ [HOME_DIALS]: "" }} className={cn("grid grid-cols-3 items-start justify-items-center", HOME_DIALS_CLASS)}>
-        <ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} href={at("/sleep")} />
-        <ScoreDial variant="recovery" size="md" value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} href={at("/recovery")} />
-        <ScoreDial variant="strain" size="md" value={dials.strain.value} reason={dials.strain.reason} target={dials.strainTarget} href={at("/strain")} />
+    <ScoreHero
+      variant="recovery"
+      metric={recovery}
+      line={recovery.value !== null && recoveryUsual !== null ? usualPhrase(recovery.value, recoveryUsual) : undefined}
+      href={at("/recovery")}
+      note={
+        vm.phone ? (
+          // Phone data but no band: one short line, the reason in its info card (§11 CD2, MD2).
+          <InfoCardTrigger
+            info={NO_BAND_INFO}
+            className="relative inline-flex items-center gap-1.5 rounded-md whitespace-nowrap outline-none after:absolute after:-inset-x-2 after:-inset-y-3 hover:[&>*]:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <ReasonPlaceholder reason="band_not_worn" size="sm" copy="No band data yet" className="transition-[color] duration-150 ease-standard" />
+            <Info aria-hidden className="size-3.5 shrink-0 text-muted-foreground transition-[color] duration-150 ease-standard" strokeWidth={1.75} />
+          </InfoCardTrigger>
+        ) : (
+          recovery.reason && <ReasonPlaceholder reason={recovery.reason} nightsLeft={recovery.nightsLeft} size="sm" />
+        )
+      }
+    />
+  )
+}
+
+/** Sleep and Strain, and the line past which the header's ring row takes over. */
+function Scores({ vm, at }: { vm: HomeVM; at: (href: string) => string }) {
+  const { sleep, sleepMin, strain, strainTarget, soFar } = vm.dials
+  return (
+    <div className="min-w-0">
+      <div className="grid grid-cols-2 gap-3 *:bg-scene-tint/50 *:backdrop-blur-[28px] xl:gap-4">
+        <ScoreTile variant="sleep" metric={sleep} href={at("/sleep")} caption={sleepMin ? `${hmm(sleepMin.asleep)} of ${hmm(sleepMin.need)} needed` : undefined} />
+        <ScoreTile variant="strain" metric={strain} href={at("/strain")} target={strainTarget} soFar={soFar} caption={strain.value !== null && strainTarget ? targetPhrase(strain.value, strainTarget) : undefined} />
       </div>
-      {/* The end of the collapse distance: the dial labels' bottom (spec §4.3). */}
-      {/* -mt-4 cancels the stack's gap, so the card below sits 24 px under the labels as in the reference app (spec §11 F1). */}
-      <div aria-hidden className="-mt-3 md:-mt-4" {...{ [HEADER_SENTINEL]: "" }} />
-      {/* The sentinel above pulls the stack up to the labels; give the note its own 12 px back. */}
-      {dials.reason && (
-        <p className="pt-3 text-center md:pt-4">
-          {vm.phone ? (
-            // Phone data but no band: one short line, the reason in its info card (§11 CD2, MD2).
-            <InfoCardTrigger
-              info={NO_BAND_INFO}
-              className="relative inline-flex items-center gap-1.5 rounded-md whitespace-nowrap outline-none after:absolute after:-inset-x-2 after:-inset-y-3 hover:[&>*]:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <ReasonPlaceholder reason={dials.reason.reason} size="sm" copy="No band data yet" className="transition-[color] duration-150 ease-standard" />
-              <Info aria-hidden className="size-3.5 shrink-0 text-muted-foreground transition-[color] duration-150 ease-standard" strokeWidth={1.75} />
-            </InfoCardTrigger>
-          ) : (
-            <ReasonPlaceholder reason={dials.reason.reason} nightsLeft={dials.reason.nightsLeft} size="sm" />
-          )}
-        </p>
-      )}
+      <div aria-hidden {...{ [HEADER_SENTINEL]: "" }} />
     </div>
   )
 }
@@ -244,7 +246,7 @@ function ActivitiesCard({ vm, at, timeZone }: { vm: HomeVM; at: (href: string) =
       title={vm.activities.title}
       action={
         <Link href="/activities" aria-label="All activities" className={ICON_LINK}>
-          <Maximize2 aria-hidden className="size-[18px]" strokeWidth={1.75} />
+          <OpenMark />
         </Link>
       }
     >
@@ -287,7 +289,7 @@ function DayBanner({ outlook }: { outlook: NonNullable<HomeVM["outlook"]> }) {
     >
       <Icon aria-hidden className="size-[22px] shrink-0 text-foreground-secondary" strokeWidth={1.5} />
       <span className="min-w-0 flex-1 truncate text-base leading-[22px] font-semibold">{outlook.title}</span>
-      <ChevronRight aria-hidden className={cn("size-5 shrink-0", review ? "text-coach-text" : "text-outlook-accent")} strokeWidth={1.75} />
+      <OpenMark />
     </InfoCardTrigger>
   )
 }
@@ -301,7 +303,7 @@ function JournalWeek({ vm, at, className }: { vm: HomeVM; at: (href: string) => 
       className={className}
       action={
         <Link href={at("/journal")} aria-label="Open Journal" className={ICON_LINK}>
-          <ChevronRight aria-hidden className="size-[18px]" strokeWidth={1.75} />
+          <OpenMark />
         </Link>
       }
     >
@@ -316,7 +318,7 @@ function JournalWeek({ vm, at, className }: { vm: HomeVM; at: (href: string) => 
                 aria-current={current ? "date" : undefined}
                 className="flex min-h-16 flex-col items-center justify-center gap-2 rounded-lg transition-[background-color] duration-150 ease-standard outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-accent"
               >
-                <span aria-hidden className={cn("text-xs leading-4 font-bold tracking-[0.1em] uppercase", current ? "text-foreground" : "text-muted-foreground")}>
+                <span aria-hidden className={cn("text-xs leading-4 font-semibold", current ? "text-foreground" : "text-muted-foreground")}>
                   {formatDay(w.day, { weekday: "short" })}
                 </span>
                 <span
@@ -361,10 +363,10 @@ function MonitorAlert({ alert, href }: { alert: NonNullable<HomeVM["monitorAlert
         </p>
         <Link
           href={href}
-          className="relative inline-flex items-center gap-0.5 rounded-md text-xs leading-4 font-bold tracking-[0.1em] text-foreground uppercase no-underline! outline-none after:absolute after:-inset-x-2 after:-inset-y-3.5 hover:text-foreground-secondary focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="relative inline-flex items-center gap-2 rounded-md text-sm leading-5 font-semibold text-foreground no-underline! outline-none after:absolute after:-inset-x-2 after:-inset-y-3.5 hover:text-foreground-secondary focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           View Health Monitor
-          <ChevronRight aria-hidden className="size-3.5" strokeWidth={2} />
+          <OpenMark />
         </Link>
       </AlertDescription>
     </Alert>
@@ -399,7 +401,7 @@ function MonitorLine({ chip, chipClass, top, topClass, bottom }: { chip: React.R
     <div className="flex min-w-0 items-center gap-2">
       <span className={cn(CHIP_BOX, chipClass)}>{chip}</span>
       <span className="min-w-0">
-        <span className={cn(LABEL, "block tracking-[0.06em] text-balance", topClass)}>{top}</span>
+        <span className={cn(LABEL, "block text-balance", topClass)}>{top}</span>
         {/* Wraps rather than truncates: "Day average" lost a pixel at 320 px. */}
         <span className={cn(CAPTION, "block text-pretty text-foreground-secondary tabular-nums")}>{bottom}</span>
       </span>

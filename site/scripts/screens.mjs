@@ -8,7 +8,7 @@
 // Writes src/kit/screens/<device>-<name>.html and src/kit/kit.css; both are committed, so builds never need the app.
 //
 // Why not render the kit components in Astro: Recharts 3 draws nothing on the server (its charts register their parts
-// in effects and measure their box), so every dial and chart came out empty. The browser is the one renderer that
+// in effects and measure their box), so every chart came out empty. The browser is the one renderer that
 // lays them out exactly as the app does.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -19,26 +19,8 @@ const out = (p) => fileURLToPath(new URL(`../src/kit/${p}`, import.meta.url))
 mkdirSync(out("screens"), { recursive: true })
 
 // Runs in the page: turns the live document into one static, inert fragment and returns it with its size.
-function snapshot({ id, height, phone, part }) {
-  // A part (one dial) is lifted out of its page and shown on its own, sized to its box.
-  let box = null
-  if (part) {
-    const el = document.querySelector(part)
-    const r = el.getBoundingClientRect()
-    document.body.replaceChildren(el)
-    scrollTo(0, 0)
-    box = { width: Math.ceil(r.width), height: Math.ceil(r.height) }
-    // The site counts the dial's number up: the digits get their own element.
-    const v = el.querySelector("[data-dial-part=value]")
-    const t = v && [...v.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())
-    if (t) {
-      const s = document.createElement("span")
-      s.dataset.count = t.textContent.trim()
-      s.textContent = t.textContent
-      t.replaceWith(s)
-    }
-  }
-  const H = box ? box.height : height
+function snapshot({ id, height, phone }) {
+  const H = height
   // Not drawn, or drawn by the frame: scripts, styles, portals, announcers, screen-reader text.
   document.querySelectorAll("script, noscript, template, nextjs-portal, next-route-announcer, body link, body style, .sr-only").forEach((e) => e.remove())
 
@@ -205,10 +187,10 @@ function snapshot({ id, height, phone, part }) {
   }
 
   const keep = (cls) => cls.split(/\s+/).filter((c) => c && !/__variable|^h-full$|^scroll-/.test(c)).join(" ")
-  const W = box ? box.width : innerWidth
+  const W = innerWidth
   const bodyStyle = [document.body.getAttribute("style"), scroll && `margin-top:-${scroll}px`].filter(Boolean).join(";")
   const data = [...document.body.attributes].filter((a) => a.name.startsWith("data-")).map((a) => ` ${a.name}="${a.value}"`).join("")
-  const html = `<div class="kit${box ? " kit-part" : ""} ${[...document.documentElement.classList].filter((c) => c === "dark" || c === "antialiased").join(" ")}" style="--kit-w:${W}px;--kit-h:${H}px"><div class="kit-body ${keep(document.body.className)}"${bodyStyle ? ` style="${bodyStyle}"` : ""}${data}>${document.body.innerHTML}</div></div>`
+  const html = `<div class="kit ${[...document.documentElement.classList].filter((c) => c === "dark" || c === "antialiased").join(" ")}" style="--kit-w:${W}px;--kit-h:${H}px"><div class="kit-body ${keep(document.body.className)}"${bodyStyle ? ` style="${bodyStyle}"` : ""}${data}>${document.body.innerHTML}</div></div>`
   return { html, width: W, height: H }
 }
 
@@ -280,15 +262,8 @@ const scope = (sel) => {
 }
 // Viewport units become units of the screen (the frame's 390 x 794 or 1440 x 900), set on `.kit`.
 const units = (body) => body.replace(/(-?\d*\.?\d+)(?:d|s|l)?v(h|w)\b/g, (_, n, a) => `calc(var(--kit-v${a}) * ${n})`)
-// Breakpoints answer to the screen's width, not the site's window.
-const atRule = (a) => (/^@media .*\bwidth\b/.test(a) ? a.replace(/^@media/, "@container kit") : a)
-
-// The three dials, each the hero of its own phone screen, for the landing page's dial row.
-const PARTS = [
-  ["dial-sleep", "/sleep"],
-  ["dial-recovery", "/recovery"],
-  ["dial-strain", "/strain"],
-]
+// Breakpoints answer to the screen's width, not the site's window. A container query has no media type (`not all and`).
+const atRule = (a) => (/^@media .*\bwidth\b/.test(a) ? a.replace(/^@media/, "@container kit").replace(/not all and /, "not ") : a)
 
 // The colour at the top centre of the screen, which the frame's status bar takes so it runs on into the app's header
 // (a screen's ground differs: Health is flat, Home has the slate top light).
@@ -327,15 +302,6 @@ for (const [kind, opts] of Object.entries(DEVICES)) {
     const top = kind === "phone" ? await topColor(page) : null
     await save(page, name, await page.evaluate(snapshot, { id: name, height, phone: kind === "phone" }), top)
   }
-  if (kind === "phone")
-    for (const [name, path] of PARTS) {
-      await page.setViewportSize(opts.viewport)
-      await page.goto(APP + path, { waitUntil: "networkidle" })
-      await page.evaluate(() => document.fonts.ready)
-      await page.waitForTimeout(600)
-      await page.evaluate(undemo)
-      await save(page, name, await page.evaluate(snapshot, { id: name, phone: true, part: "[data-dial]" }))
-    }
   await ctx.close()
 }
 // The coach, which a demo instance never offers: captured from a Google-mode app with the scripted test model and the
@@ -418,6 +384,6 @@ for (const r of list) {
 css += "}".repeat(open.length)
 const banner = `/* Generated by \`pnpm screens\` from the app's compiled CSS: do not edit. See scripts/screens.mjs. */\n`
 // Fonts: the site's own Figtree and Barlow files; the screen is a size container that the breakpoints query.
-const base = `@layer site, kit;\n@layer kit{.kit-part{background:none}.kit-part .kit-body::before{content:none}.kit{--font-sans:"Figtree Variable",ui-sans-serif,system-ui,sans-serif;--font-numeric:"Barlow","Figtree Variable",sans-serif;--kit-vh:calc(var(--kit-h) / 100);--kit-vw:calc(var(--kit-w) / 100);container:kit/inline-size;position:relative;width:var(--kit-w);height:var(--kit-h);overflow:hidden;contain:strict;text-align:left}}\n`
+const base = `@layer site, kit;\n@layer kit{.kit{--font-sans:"Figtree Variable",ui-sans-serif,system-ui,sans-serif;--font-numeric:"Barlow","Figtree Variable",sans-serif;--kit-vh:calc(var(--kit-h) / 100);--kit-vw:calc(var(--kit-w) / 100);container:kit/inline-size;position:relative;width:var(--kit-w);height:var(--kit-h);overflow:hidden;contain:strict;text-align:left}}\n`
 writeFileSync(out("kit.css"), `${banner}${head.join("\n")}\n${base}@layer kit{\n${css}}\n`)
 console.log(`wrote src/kit/kit.css (${Math.round(css.length / 1024)} KB)`)

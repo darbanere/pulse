@@ -48,7 +48,8 @@
   --color-background-top: var(--background-top);
   --color-background-mid: var(--background-mid);
   --color-foreground-secondary: var(--foreground-secondary);
-  --color-inset: var(--inset);
+  /* Background only: as a plain colour it also made `ring-inset` paint rings in this colour. */
+  --background-color-inset: var(--inset);
   --color-card-top: var(--card-top);
   --color-card-hover: var(--card-hover);
   --color-popover-top: var(--popover-top);
@@ -101,6 +102,7 @@
   --color-stage-deep: var(--stage-deep);
   --color-energy-active: var(--energy-active);
   --color-energy-resting: var(--energy-resting);
+  --color-scene-tint: var(--scene-tint);
 
   /* Materials (spec §2.6): glass chrome, the action button's rim, overlay dims */
   --color-glass-top: var(--glass-top);
@@ -481,36 +483,344 @@
   --orb-text: #101518;
   --orb-text-muted: #646e75;
 }
-:root:has([data-ground="healthspan"]) {
-  --theme-color: #101518;
+
+/* Home's scenes (docs/design/glass-home.md): the sky's light follows Recovery, from a clear green morning to a red dusk.
+   Set on :root, so the page ground, the header and the browser bar match the sky they stand on. */
+:root {
+  --scene-sky-1: #1d2529;
+  --scene-sky-2: #1d272c;
+  --scene-sky-3: #222d33;
+  --scene-sky-4: #2b3840;
+  --scene-sky-5: #34434c;
+  --scene-ridge-1: #28343b;
+  --scene-ridge-2: #212b31;
+  --scene-ridge-3: #1a2227;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 255 255;
+  --scene-sun-y: 232px;
+  --scene-accent: #0093e7;
+  --scene-tint: #12181b;
 }
-:root.light:has([data-ground="healthspan"]) {
-  --theme-color: #eef1f3;
+:root:has([data-scene="green"]) {
+  --scene-sky-1: #0f3244;
+  --scene-sky-2: #17495b;
+  --scene-sky-3: #1e5c66;
+  --scene-sky-4: #62a59a;
+  --scene-sky-5: #a9d8bc;
+  --scene-ridge-1: #3f8584;
+  --scene-ridge-2: #2a646b;
+  --scene-ridge-3: #1a4652;
+  --scene-sun: #f4ffd9;
+  --scene-sun-rgb: 244 255 217;
+  --scene-sun-y: 234px;
+  --scene-accent: #c9f5a8;
+  --scene-tint: #0a222c;
+}
+:root:has([data-scene="yellow"]) {
+  --scene-sky-1: #3a2f1c;
+  --scene-sky-2: #5f4a18;
+  --scene-sky-3: #7f5f12;
+  --scene-sky-4: #d2a02e;
+  --scene-sky-5: #f2d272;
+  --scene-ridge-1: #9a7a2c;
+  --scene-ridge-2: #6c5622;
+  --scene-ridge-3: #48391c;
+  --scene-sun: #fff3b8;
+  --scene-sun-rgb: 255 243 184;
+  --scene-sun-y: 240px;
+  --scene-accent: #ffe07a;
+  --scene-tint: #241c0e;
+}
+:root:has([data-scene="amber"]) {
+  --scene-sky-1: #33202f;
+  --scene-sky-2: #5e3034;
+  --scene-sky-3: #8a432d;
+  --scene-sky-4: #cc7440;
+  --scene-sky-5: #e59b58;
+  --scene-ridge-1: #8e4a3c;
+  --scene-ridge-2: #653639;
+  --scene-ridge-3: #432834;
+  --scene-sun: #ffd596;
+  --scene-sun-rgb: 255 213 150;
+  --scene-sun-y: 248px;
+  --scene-accent: #ffb45c;
+  --scene-tint: #20141c;
+}
+:root:has([data-scene="red"]) {
+  --scene-sky-1: #24131f;
+  --scene-sky-2: #4a1a28;
+  --scene-sky-3: #7a2329;
+  --scene-sky-4: #b23c2f;
+  --scene-sky-5: #cc5f42;
+  --scene-ridge-1: #7a2c2e;
+  --scene-ridge-2: #54222b;
+  --scene-ridge-3: #371a26;
+  --scene-sun: #ff9e78;
+  --scene-sun-rgb: 255 158 120;
+  --scene-sun-y: 258px;
+  --scene-accent: #ff8a6b;
+  --scene-tint: #1e0e16;
+}
+:root:has([data-scene="night"]) {
+  --scene-sky-1: #0d1330;
+  --scene-sky-2: #1a2250;
+  --scene-sky-3: #2a3468;
+  --scene-sky-4: #4c5c94;
+  --scene-sky-5: #7f8fbe;
+  --scene-ridge-1: #36447a;
+  --scene-ridge-2: #27325f;
+  --scene-ridge-3: #1a2347;
+  --scene-sun: #f1f3ff;
+  --scene-sun-rgb: 241 243 255;
+  --scene-sun-y: 124px;
+  --scene-accent: #c9d4ff;
+  --scene-tint: #0e132c;
+}
+:root:has([data-scene="day"]) {
+  --scene-sky-1: #0a2743;
+  --scene-sky-2: #113c63;
+  --scene-sky-3: #1a5480;
+  --scene-sky-4: #5b95bd;
+  --scene-sky-5: #a3c9de;
+  --scene-ridge-1: #387096;
+  --scene-ridge-2: #245375;
+  --scene-ridge-3: #163a58;
+  --scene-sun: #fff4d6;
+  --scene-sun-rgb: 255 244 214;
+  --scene-sun-y: 124px;
+  --scene-accent: #6cc4ff;
+  --scene-tint: #0a1c2e;
+}
+:root:has([data-scene="calm"]) {
+  --scene-sky-1: #16293a;
+  --scene-sky-2: #1b3345;
+  --scene-sky-3: #1c3646;
+  --scene-sky-4: #182d3b;
+  --scene-sky-5: #12222d;
+  --scene-ridge-1: #1b3345;
+  --scene-ridge-2: #172b3a;
+  --scene-ridge-3: #12222d;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 255 255;
+  --scene-sun-y: 124px;
+  --scene-accent: #7cc4f5;
+  --scene-tint: #0f1a22;
+}
+:root.light {
+  --scene-sky-1: #f6f8f9;
+  --scene-sky-2: #f1f4f6;
+  --scene-sky-3: #e9edf0;
+  --scene-sky-4: #dfe5e9;
+  --scene-sky-5: #d6dde2;
+  --scene-ridge-1: #d3dbe0;
+  --scene-ridge-2: #dde4e8;
+  --scene-ridge-3: #e6ebee;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 255 255;
+  --scene-sun-y: 232px;
+  --scene-accent: #0077bf;
+  --scene-tint: #e9edf0;
+}
+:root.light:has([data-scene="green"]) {
+  --scene-sky-1: #e4f3ee;
+  --scene-sky-2: #d3ece3;
+  --scene-sky-3: #bfe3d6;
+  --scene-sky-4: #a3d6c1;
+  --scene-sky-5: #c9ecc4;
+  --scene-ridge-1: #8fcab4;
+  --scene-ridge-2: #a9d8c6;
+  --scene-ridge-3: #c6e7da;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 255 240;
+  --scene-sun-y: 234px;
+  --scene-accent: #1f7a4d;
+  --scene-tint: #e3f1eb;
+}
+:root.light:has([data-scene="yellow"]) {
+  --scene-sky-1: #fbf4dd;
+  --scene-sky-2: #f8ebc2;
+  --scene-sky-3: #f5dfa0;
+  --scene-sky-4: #f0cd72;
+  --scene-sky-5: #f8e3a0;
+  --scene-ridge-1: #e3c070;
+  --scene-ridge-2: #ecd193;
+  --scene-ridge-3: #f3e2b8;
+  --scene-sun: #fffdf0;
+  --scene-sun-rgb: 255 253 240;
+  --scene-sun-y: 240px;
+  --scene-accent: #8a6400;
+  --scene-tint: #f7f0dc;
+}
+:root.light:has([data-scene="amber"]) {
+  --scene-sky-1: #fcefe4;
+  --scene-sky-2: #fae0cb;
+  --scene-sky-3: #f7ccaa;
+  --scene-sky-4: #f1b080;
+  --scene-sky-5: #f8cf9f;
+  --scene-ridge-1: #dfa27c;
+  --scene-ridge-2: #e9b998;
+  --scene-ridge-3: #f2d3bd;
+  --scene-sun: #fff6e8;
+  --scene-sun-rgb: 255 246 232;
+  --scene-sun-y: 248px;
+  --scene-accent: #a94f0a;
+  --scene-tint: #f8ece2;
+}
+:root.light:has([data-scene="red"]) {
+  --scene-sky-1: #fbeae9;
+  --scene-sky-2: #f8d6d4;
+  --scene-sky-3: #f3b9b4;
+  --scene-sky-4: #ea938b;
+  --scene-sky-5: #f2b09c;
+  --scene-ridge-1: #d88a86;
+  --scene-ridge-2: #e4a8a4;
+  --scene-ridge-3: #efc8c5;
+  --scene-sun: #fff0ea;
+  --scene-sun-rgb: 255 240 234;
+  --scene-sun-y: 258px;
+  --scene-accent: #b3261e;
+  --scene-tint: #f8e8e7;
+}
+:root.light:has([data-scene="night"]) {
+  --scene-sky-1: #eceffb;
+  --scene-sky-2: #dde2f7;
+  --scene-sky-3: #c9d1f1;
+  --scene-sky-4: #aeb9e6;
+  --scene-sky-5: #cdd5f4;
+  --scene-ridge-1: #98a6da;
+  --scene-ridge-2: #b1bde6;
+  --scene-ridge-3: #cbd3ef;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 255 255;
+  --scene-sun-y: 124px;
+  --scene-accent: #3d4fb0;
+  --scene-tint: #e7ebf8;
+}
+:root.light:has([data-scene="day"]) {
+  --scene-sky-1: #e3f0fb;
+  --scene-sky-2: #d2e6f7;
+  --scene-sky-3: #bcdaf3;
+  --scene-sky-4: #9cc8eb;
+  --scene-sky-5: #c8e1f4;
+  --scene-ridge-1: #88b7dc;
+  --scene-ridge-2: #a5cae6;
+  --scene-ridge-3: #c5deef;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 252 235;
+  --scene-sun-y: 124px;
+  --scene-accent: #0a66a8;
+  --scene-tint: #e6f0f8;
+}
+:root.light:has([data-scene="calm"]) {
+  --scene-sky-1: #e4eef6;
+  --scene-sky-2: #d9e7f1;
+  --scene-sky-3: #d5e4ef;
+  --scene-sky-4: #dfeaf2;
+  --scene-sky-5: #e9f0f5;
+  --scene-ridge-1: #d5e4ef;
+  --scene-ridge-2: #dfeaf2;
+  --scene-ridge-3: #e9f0f5;
+  --scene-sun: #ffffff;
+  --scene-sun-rgb: 255 255 255;
+  --scene-sun-y: 124px;
+  --scene-accent: #1a679c;
+  --scene-tint: #edf2f6;
+}
+:root {
+  --scene-sheet-top: 34%;
+}
+:root:has([data-scene]) {
+  /* The ground under the scene shares its first two stops, so a pinned header and the sky never show a seam. */
+  --page-ground: linear-gradient(180deg, var(--scene-sky-1) 0, var(--scene-sky-2) 135px, var(--scene-tint) 420px);
+  --scene-sky: linear-gradient(180deg, var(--scene-sky-1) 0, var(--scene-sky-2) 135px, var(--scene-sky-3) 236px, var(--scene-sky-4) 330px, var(--scene-sky-5) 410px);
+  --scene-glow: radial-gradient(closest-side, rgb(var(--scene-sun-rgb) / 0.9), rgb(var(--scene-sun-rgb) / 0.45) 18%, rgb(var(--scene-sun-rgb) / 0.08) 44%, transparent);
+  --scene-sheet: linear-gradient(180deg, color-mix(in srgb, var(--scene-tint) var(--scene-sheet-top), transparent) 0, color-mix(in srgb, var(--scene-tint) 72%, transparent) 180px, var(--scene-tint) 340px);
+  --theme-color: var(--scene-sky-1);
+}
+:root:not(.light):has([data-scene]) {
+  --glass-top: color-mix(in srgb, color-mix(in srgb, var(--scene-tint), #ffffff 12%) 82%, transparent);
+  --glass-bottom: color-mix(in srgb, color-mix(in srgb, var(--scene-tint), #ffffff 5%) 90%, transparent);
+}
+/* Glass cards: only what stands inside Home, so sheets and dialogs keep their opaque surfaces. */
+[data-glass] {
+  --card-top: rgb(255 255 255 / 0.13);
+  --card: rgb(255 255 255 / 0.05);
+  --card-hover: rgb(255 255 255 / 0.18);
+  --card-edge: rgb(255 255 255 / 0.3);
+  --card-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.16);
+  --secondary: rgb(255 255 255 / 0.12);
+  --accent: rgb(255 255 255 / 0.2);
+  --muted: rgb(255 255 255 / 0.1);
+  --dial-track: rgb(255 255 255 / 0.22);
+  --inset: rgb(0 0 0 / 0.18);
+  --foreground-secondary: rgb(255 255 255 / 0.84);
+  --muted-foreground: rgb(255 255 255 / 0.76);
+  /* Chart labels leave the series colour (too faint on glass), and points are filled so lines do not show through. */
+  --chart-label: var(--foreground);
+  --warning-text: #ffb84d;
+  --strain-text: #5cbcff;
+  --orb-core: #132636;
+  --orb-text-muted: #c3ccd4;
+  --chart-halo: color-mix(in srgb, var(--scene-tint), #ffffff 8%);
+}
+:root.light [data-glass] {
+  --card-top: rgb(255 255 255 / 0.86);
+  --card: rgb(255 255 255 / 0.62);
+  --card-hover: rgb(255 255 255 / 0.96);
+  --card-edge: rgb(255 255 255 / 0.9);
+  --card-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 4px 16px rgb(16 21 24 / 0.08);
+  --secondary: rgb(16 21 24 / 0.07);
+  --accent: rgb(16 21 24 / 0.13);
+  --muted: rgb(16 21 24 / 0.07);
+  --dial-track: rgb(16 21 24 / 0.14);
+  --inset: rgb(16 21 24 / 0.05);
+  --foreground-secondary: rgb(16 21 24 / 0.8);
+  --muted-foreground: rgb(16 21 24 / 0.72);
+  --chart-halo: #ffffff;
+  --orb-core: #f8fafb;
+  --orb-text-muted: #4f5960;
+  --optimal-text: #006b47;
+  --warning-text: #7a3f00;
+  --strain-text: #005f99;
+  --stress-low-text: #1f5d91;
+  --recovery-red-text: #b8001b;
 }
 
 /* No backdrop-filter, or the user asks for less transparency: the glass reads as its sampled solids. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root:not(.light) {
+  :root:not(.light),
+  :root:not(.light):has([data-scene]) {
     --glass-top: #22272d;
     --glass-bottom: #181d21;
     --glass-action-top: #232735;
     --glass-action-bottom: #1e2333;
   }
+  :root {
+    --scene-sheet-top: 100%;
+  }
+  [data-glass] {
+    --card-top: color-mix(in srgb, var(--scene-tint), #ffffff 14%);
+    --card: color-mix(in srgb, var(--scene-tint), #ffffff 8%);
+    --card-hover: color-mix(in srgb, var(--scene-tint), #ffffff 20%);
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root:not(.light) {
+  :root:not(.light),
+  :root:not(.light):has([data-scene]) {
     --glass-top: #22272d;
     --glass-bottom: #181d21;
     --glass-action-top: #232735;
     --glass-action-bottom: #1e2333;
     --dim: rgb(0 0 0 / 0.8);
   }
-}
-
-/* The one page-level background switch (spec §2.1). Unlayered, like the :root tokens it overrides: inside
-   @layer base it lost to them and no shell's ground ever applied (spec §11 M3). */
-:root:has([data-ground="healthspan"]) {
-  --page-ground: var(--ground-healthspan);
+  :root {
+    --scene-sheet-top: 100%;
+  }
+  [data-glass] {
+    --card-top: color-mix(in srgb, var(--scene-tint), #ffffff 14%);
+    --card: color-mix(in srgb, var(--scene-tint), #ffffff 8%);
+    --card-hover: color-mix(in srgb, var(--scene-tint), #ffffff 20%);
+  }
 }
 
 @layer base {

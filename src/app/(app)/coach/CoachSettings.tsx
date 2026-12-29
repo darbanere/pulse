@@ -1,9 +1,9 @@
 "use client"
 
+import { OpenMark } from "@/components/metrics/primitives"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ChevronRight } from "lucide-react"
 import { toast } from "sonner"
 import type { ActionResult } from "@/server/actions/journal"
 import { deleteAllChatsAction, removeProviderAction, setConsentAction, setAnalyzeAction, setPreferencesAction } from "@/server/actions/coach"
@@ -141,7 +141,7 @@ export function CoachSettings({ setup, providers, providerLabel, notifications, 
             </div>
             <Link href="/coach/memory" className={`${ROW} rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>
               <span className="text-[15px] leading-[22px]">What the coach remembers</span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={2} />
+              <OpenMark />
             </Link>
           </div>
           {/* Change the provider full width; clear the chats or turn the coach off side by side, like the account card. */}

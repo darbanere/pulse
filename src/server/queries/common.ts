@@ -1,4 +1,5 @@
 // Shared by the screen queries: the query context, batched day loaders and the Metric builders.
+import { USUAL_MIN_DAYS } from "@/lib/scene";
 import { activityKind, uniqueExercises } from "../exercises";
 import type { ExtraKey } from "@/lib/extraMetrics";
 import { getConfig } from "../config";
@@ -301,6 +302,13 @@ export function priorStats(rows: Map<string, DayRow>, day: string, pick: (r: Day
     if (r) xs.push(pick(r));
   }
   return meanSd(xs);
+}
+
+/** What Recovery is usually, for the hero's comparison: too few days say nothing yet. */
+export function usualRecovery(rows: Map<string, DayRow>, day: string) {
+  const pick = (r: DayRow) => r.recovery?.value;
+  const scored = Array.from({ length: 30 }, (_, k) => rows.get(addDays(day, -k - 1))).filter((r) => r && finite(pick(r)));
+  return scored.length >= USUAL_MIN_DAYS ? priorStats(rows, day, pick).mean : null;
 }
 
 /** `n` days ending on `day`, oldest first. */

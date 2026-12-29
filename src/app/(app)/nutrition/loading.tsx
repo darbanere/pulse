@@ -15,7 +15,6 @@ export default function Loading() {
       loading
       title="Nutrition"
       backHref="/health"
-      notch
       hero={<ScoreDialSkeleton variant="stat" size="lg" label="kcal" />}
       summary={
         <Card aria-hidden className="gap-4 px-4 py-4 ring-0">

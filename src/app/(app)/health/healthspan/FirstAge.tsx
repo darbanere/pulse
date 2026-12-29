@@ -1,5 +1,6 @@
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
-import { Check, ChevronRight, Circle } from "lucide-react"
+import { Check, Circle } from "lucide-react"
 import type { HealthspanVM } from "@/server/queries/types"
 import { CAPTION } from "@/components/metrics/primitives"
 import { SectionShell } from "@/components/shells/SectionShell"
@@ -48,7 +49,7 @@ export function FirstAge({ first, contributors }: { first: NonNullable<Healthspa
         <li>
           <Link href="/settings?s=account" className={`${ROW} -mx-2 rounded-lg px-2 transition-[background-color] duration-150 ease-standard outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50`}>
             <Body done={first.heightCm !== null} title="Height" detail={first.heightCm !== null ? `${first.heightCm} cm` : "Optional. Adds lean body mass."} />
-            <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted-foreground" strokeWidth={1.75} />
+            <OpenMark />
           </Link>
         </li>
       </ul>

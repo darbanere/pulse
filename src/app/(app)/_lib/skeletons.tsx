@@ -9,9 +9,12 @@ import { TimelineSkeleton } from "@/components/metrics/ActivityCard"
 import { WeeklyTrendsSkeleton } from "@/components/metrics/WeeklyTrends"
 import { InsightCardSkeleton } from "@/components/metrics/InsightCard"
 import { KeyStatRowSkeleton } from "@/components/metrics/KeyStatRow"
-import { Wordmark } from "@/components/brand/Wordmark"
-import { ScoreDialSkeleton } from "@/components/metrics/ScoreDial"
-import { SleepStagesSkeleton } from "@/components/metrics/SleepStages"
+import { ScoreHero } from "@/components/metrics/ScoreHero"
+import { LastSevenDaysSkeleton } from "@/components/metrics/LastSevenDays"
+import { StrainTargetSkeleton } from "@/components/metrics/StrainTarget"
+import { ShapedBySkeleton } from "@/components/metrics/ShapedBy"
+import { ScoreTile } from "@/components/metrics/ScoreTile"
+import { SleepNightSkeleton } from "@/components/metrics/SleepStages"
 import { DetailShell } from "@/components/shells/DetailShell"
 import { PageShell } from "@/components/shells/PageShell"
 import { SectionShell } from "@/components/shells/SectionShell"
@@ -27,7 +30,7 @@ import { CAPTION, LABEL, LEGEND, STAT_ICON } from "./view"
 const rows = (n: number, Row: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => <Fragment key={i}>{Row(i)}</Fragment>)
 
 const SUMMARY: Record<string, string[]> = {
-  Strain: ["Strain Target", "Heart rate zones 1-3", "Heart rate zones 4-5", "Strength activity time", "Steps"],
+  Strain: ["Heart rate zones 1-3", "Heart rate zones 4-5", "Strength activity time", "Steps"],
   Sleep: ["Hours vs. needed", "Sleep consistency", "Sleep efficiency", "Restorative sleep", "Sleep stress"],
 }
 
@@ -150,62 +153,34 @@ export function HomeSkeleton({ stats = DASHBOARD_DEFAULT, layout = DEFAULT_LAYOU
     weekReview: <BannerSkeleton />,
   }
   return (
-    <PageShell loading title="Home" layout="home">
+    <PageShell loading title="Home" layout="home" scene="none">
       <HomeBlocks
-        dials={
-          <div className="space-y-3 md:space-y-4">
-            <span aria-hidden className="flex justify-center text-foreground-secondary">
-              <Wordmark className="h-[17px]" />
-            </span>
-            <div className="grid grid-cols-3 items-start justify-items-center">
-              <ScoreDialSkeleton size="md" variant="sleep" />
-              <ScoreDialSkeleton size="md" variant="recovery" />
-              <ScoreDialSkeleton size="md" variant="strain" />
-            </div>
+        hero={<ScoreHero variant="recovery" metric={undefined} href="/recovery" />}
+        scores={
+          <div className="grid grid-cols-2 gap-3 xl:gap-4">
+            <ScoreTile variant="sleep" metric={undefined} href="/sleep" />
+            <ScoreTile variant="strain" metric={undefined} href="/strain" />
           </div>
         }
+        footer={<Skeleton aria-hidden className="h-12 rounded-xl" />}
         layout={layout}
         modules={modules}
       />
-      <Skeleton aria-hidden className="h-12 rounded-xl" />
     </PageShell>
   )
 }
 
-/** Recovery, Strain and Sleep (spec §7.2-§7.4): the date as the header title, the dial with the notched summary card. */
-function DialDetail({
-  title,
-  dial,
-  summary,
-  primary,
-  secondary,
-  action = false,
-  footer,
-}: {
-  title: string
-  dial: "recovery" | "strain" | "sleep"
-  /** The insight card links on (Recovery, Strain). */
-  action?: boolean
-  summary: React.ReactNode
-  primary: React.ReactNode
-  secondary: React.ReactNode[]
-  footer?: React.ReactNode
-}) {
+/** Recovery, Strain and Sleep in glass (docs/design/glass-home.md): the hero on a neutral sky, then the sheet. */
+function GlassDetail({ title, variant, action = false, ...slots }: { title: string; variant: "recovery" | "sleep" | "strain"; action?: boolean; summary: React.ReactNode; primary?: React.ReactNode; secondary?: React.ReactNode[]; footer?: React.ReactNode }) {
   return (
-    <DetailShell loading
-      footer={footer}
+    <DetailShell
+      loading
       title={title}
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
-      notch
-      hero={<ScoreDialSkeleton size="lg" variant={dial} />}
-      summary={
-        <Card aria-hidden className="gap-0 px-4 py-1 ring-0">
-          {summary}
-        </Card>
-      }
+      scene="none"
+      hero={<ScoreHero variant={variant} metric={undefined} />}
       insight={<InsightCardSkeleton action={action} />}
-      primary={primary}
-      secondary={secondary}
+      {...slots}
     />
   )
 }
@@ -220,19 +195,17 @@ const statRows = (labels: string[]) => (
 
 export function RecoverySkeleton() {
   return (
-    <DialDetail
+    <GlassDetail
       title="Recovery"
-      dial="recovery"
+      variant="recovery"
       action
       summary={
         <>
-          {statRows(["Heart rate variability", "Resting heart rate", "Respiratory rate", "Sleep performance"])}
-          <p className={LEGEND}>Today vs. last 30 days</p>
+          <ShapedBySkeleton />
+          <LastSevenDaysSkeleton />
         </>
       }
-      primary={null}
-      footer={<WeeklyTrendsSkeleton titles={["Recovery", "Heart Rate Variability", "Resting Heart Rate", "Respiratory Rate", "Sleep Performance"]} />}
-      secondary={[]}
+      footer={<WeeklyTrendsSkeleton titles={["Heart Rate Variability", "Resting Heart Rate", "Respiratory Rate", "Sleep Performance"]} />}
     />
   )
 }
@@ -256,43 +229,37 @@ export function TargetListSkeleton({ title, rows: n }: { title: string; rows: nu
 
 export function StrainSkeleton() {
   return (
-    <DialDetail
+    <GlassDetail
       title="Strain"
-      dial="strain"
+      variant="strain"
       action
       summary={
         <>
-          {statRows(SUMMARY.Strain)}
-          <p className={LEGEND}>Today vs. prior 30 days</p>
+          <StrainTargetSkeleton />
+          <LastSevenDaysSkeleton />
         </>
       }
       primary={
-        <div className="flex flex-col gap-3 xl:gap-4">
-          <div className="grid gap-3 xl:grid-cols-2 xl:gap-4">
-            <CardSkeleton title="Today’s goals">
-              <div className="divide-y divide-border">{rows(7, () => <TargetRowSkeleton />)}</div>
-            </CardSkeleton>
-            <CardSkeleton title="Weekly plan">
-              <div className="divide-y divide-border">{rows(6, () => <TargetRowSkeleton />)}</div>
-            </CardSkeleton>
-          </div>
+        <>
+          <CardSkeleton title="Activities">
+            <TimelineSkeleton rows={1} />
+          </CardSkeleton>
+          <SectionShell variant="card" title="Time in zones" level={2}>
+            <div aria-hidden>
+              <ZoneBarsSkeleton variant="rows" />
+              <SkeletonText className={`${CAPTION} mt-3 w-56`} />
+            </div>
+          </SectionShell>
           <CardSkeleton title="Heart rate">
             <IntradayHrChartSkeleton />
           </CardSkeleton>
-        </div>
+          <Card aria-hidden className="gap-0 px-4 py-1 ring-0">
+            {statRows(SUMMARY.Strain)}
+            <p className={LEGEND}>Today vs. prior 30 days</p>
+          </Card>
+        </>
       }
-      secondary={[
-        <SectionShell key="zones" variant="card" title="Time in zones" level={2} fill className="xl:row-span-2">
-          <div aria-hidden>
-            <ZoneBarsSkeleton variant="rows" />
-            <SkeletonText className={`${CAPTION} mt-3 w-56`} />
-          </div>
-        </SectionShell>,
-        <CardSkeleton key="activities" title="Activities">
-          <TimelineSkeleton rows={1} />
-        </CardSkeleton>,
-      ]}
-      footer={<WeeklyTrendsSkeleton titles={["Strain", "HR Zones 1-3", "HR Zones 4-5", "Steps", "Calories", "Strength Activity Time"]} />}
+      footer={<WeeklyTrendsSkeleton titles={["HR Zones 1-3", "HR Zones 4-5", "Steps", "Calories", "Strength Activity Time"]} />}
     />
   )
 }
@@ -318,21 +285,17 @@ function MeasureSkeleton({ rows: labels }: { rows: string[] }) {
 
 export function SleepSkeleton() {
   return (
-    <DialDetail
+    <GlassDetail
       title="Sleep"
-      dial="sleep"
-      summary={
-        <>
+      variant="sleep"
+      summary={<SleepNightSkeleton />}
+      primary={
+        <Card aria-hidden className="gap-0 px-4 py-1 ring-0">
           {statRows(SUMMARY.Sleep)}
           <p className={LEGEND}>
             <SkeletonText className="w-48" />
           </p>
-        </>
-      }
-      primary={
-        <SectionShell variant="card" title="Last night’s sleep" aside="vs. prior 30 days" level={2}>
-          <SleepStagesSkeleton />
-        </SectionShell>
+        </Card>
       }
       secondary={[
         <CardSkeleton key="need" title="Hours vs. needed">

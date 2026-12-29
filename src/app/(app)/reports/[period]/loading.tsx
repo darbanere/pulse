@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react"
+import { OpenMark } from "@/components/metrics/primitives"
 import { ZoneBarsSkeleton } from "@/components/charts/ZoneBars"
 import { DriverListSkeleton } from "@/components/metrics/DriverList"
 import { InsightCardSkeleton } from "@/components/metrics/InsightCard"
@@ -44,7 +44,7 @@ export default function Loading() {
             <Skeleton className="h-9 w-[168px] rounded-full bg-secondary" />
             <div className="inline-flex gap-0.5 rounded-lg bg-muted p-0.5">
               {["Week", "Month"].map((l) => (
-                <span key={l} className="inline-flex h-10 min-w-11 items-center px-3 text-[13px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
+                <span key={l} className="inline-flex h-10 min-w-11 items-center px-3 text-sm font-semibold text-muted-foreground">
                   {l}
                 </span>
               ))}
@@ -100,7 +100,7 @@ export default function Loading() {
                   <SkeletonText className="ml-auto w-[3ch] font-numeric text-xl leading-6 font-bold" />
                   <span className={`${CAPTION} block text-right`}>Strain</span>
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                <OpenMark />
               </li>
             ))}
           </ul>

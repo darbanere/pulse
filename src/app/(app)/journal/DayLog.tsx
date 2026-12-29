@@ -1,8 +1,9 @@
 "use client"
 
+import { OpenMark } from "@/components/metrics/primitives"
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { ChevronRight, Plus, type LucideIcon } from "lucide-react"
+import { Plus, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 import { dayLabel } from "@/lib/format"
 import { useClock } from "@/components/shells/ShellStatus"
@@ -56,7 +57,7 @@ function Row({ e, title, detail, time, onOpen }: { e: LoggedEntry; title: string
         <span className={cn(CAPTION, "truncate")}>{detail ? `${detail} · ${e.app}` : e.app}</span>
       </span>
       <span className={TIME}>{time}</span>
-      <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+      <OpenMark />
     </button>
   )
 }

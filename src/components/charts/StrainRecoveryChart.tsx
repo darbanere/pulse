@@ -44,7 +44,7 @@ function XTick({ x = 0, y = 0, payload, rows = [] }: TickProps) {
 function RightTick({ x = 0, y = 0, payload }: TickProps) {
   const v = Number(payload?.value)
   return (
-    <text x={x} y={y} dy="0.32em" fontSize={12} fontWeight={600} fill={BAND_TEXT[recoveryBand(v)]}>
+    <text x={x} y={y} dy="0.32em" fontSize={12} fontWeight={600} fill={`var(--chart-label, ${BAND_TEXT[recoveryBand(v)]})`}>
       {v}%
     </text>
   )
@@ -52,7 +52,7 @@ function RightTick({ x = 0, y = 0, payload }: TickProps) {
 
 function RecoveryDot({ cx, cy, payload }: { cx?: number; cy?: number; payload?: Row }) {
   if (cx == null || cy == null || payload?.recovery == null) return null
-  return <circle cx={cx} cy={cy} r={4} fill="var(--card)" stroke={BAND_FILL[recoveryBand(payload.recovery)]} strokeWidth={2} />
+  return <circle cx={cx} cy={cy} r={4} fill="var(--chart-halo, var(--card))" stroke={BAND_FILL[recoveryBand(payload.recovery)]} strokeWidth={2} />
 }
 
 /** Height on the plot, 0 (floor) to 1 (top), so the two axes compare. */
@@ -80,7 +80,7 @@ function labelDy(rows: Row[], index: number | undefined, k: "strain" | "recovery
 function RecoveryLabel({ x, y, value, index, rows = [] }: LabelProps) {
   if (typeof value !== "number" || x == null || y == null) return null
   return (
-    <text x={Number(x)} y={Number(y) + labelDy(rows, index, "recovery")} textAnchor="middle" fontSize={12} fontWeight={700} fill={BAND_TEXT[recoveryBand(value)]} {...LABEL_HALO}>
+    <text x={Number(x)} y={Number(y) + labelDy(rows, index, "recovery")} textAnchor="middle" fontSize={12} fontWeight={700} fill={`var(--chart-label, ${BAND_TEXT[recoveryBand(value)]})`} {...LABEL_HALO}>
       {Math.round(value)}%
     </text>
   )
@@ -120,9 +120,9 @@ export function StrainRecoveryChart({ points, today, grow }: { points: StrainRec
     <ChartFigure summary={summary} config={{ strain: { label: "Strain" }, recovery: { label: "Recovery" } }} className={grow ? "h-[232px] xl:h-auto xl:min-h-[232px]" : "h-[232px]"} grow={grow}>
       <ComposedChart data={rows} accessibilityLayer margin={{ top: 20, right: 4, bottom: TODAY_TAIL - 40 + 2, left: 4 }} barCategoryGap="18%">
         <CartesianGrid {...GRID} yAxisId="s" />
-        <XAxis dataKey="day" interval={0} height={40} tick={<XTick rows={rows} />} {...AXIS} tickMargin={4} />
-        <YAxis yAxisId="s" domain={[0, 100]} ticks={LEFT_TICKS} width={28} tick={{ fill: "var(--strain-text)", fontSize: 12, fontWeight: 600 }} {...AXIS} />
-        <YAxis yAxisId="r" orientation="right" domain={[0, 100]} ticks={RIGHT_TICKS} width={40} tick={<RightTick />} {...AXIS} />
+        <XAxis dataKey="day" interval={0} height={40} {...AXIS} tick={<XTick rows={rows} />} tickMargin={4} />
+        <YAxis yAxisId="s" domain={[0, 100]} ticks={LEFT_TICKS} width={28} {...AXIS} tick={{ fill: "var(--strain-text)", fontSize: 12, fontWeight: 600 }} />
+        <YAxis yAxisId="r" orientation="right" domain={[0, 100]} ticks={RIGHT_TICKS} width={40} {...AXIS} tick={<RightTick />} />
         {/* Today's column: a light band behind both series, as the reference app lights the current day. */}
         {/* It runs down behind the day ticks too, so "Sat 3" sits inside the lit column as in the reference app [latest-home-collapsed-3] (spec §11 F9). */}
         <Bar

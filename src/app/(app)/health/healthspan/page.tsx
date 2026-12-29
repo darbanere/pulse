@@ -110,7 +110,6 @@ export default async function HealthspanPage({ searchParams }: PageProps<"/healt
       subtitle={n > 0 ? `Next update in ${n} ${n === 1 ? "day" : "days"}` : undefined}
       dateSwitcher={{ mode: "week" }}
       info={INFO}
-      ground="healthspan"
       hero={<Orb vm={vm} />}
       stats={stats}
       collapse

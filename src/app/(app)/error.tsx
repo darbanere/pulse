@@ -4,6 +4,7 @@ import * as React from "react"
 import { CircleAlert } from "lucide-react"
 import { EmptyState } from "@/components/shells/EmptyState"
 import { CONTENT_COLUMN } from "@/components/shells/PageShell"
+import { Scene } from "@/components/shells/Scene"
 import { TitleHeader } from "@/components/shells/TopBar"
 
 const RELOAD_FLAG = "pulse:access-reload"
@@ -46,13 +47,14 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
   }, [error])
 
   return (
-    <>
+    <div data-glass="" className="relative isolate">
+      <Scene scene="calm" />
       <TitleHeader title="Pulse" />
       <div className={CONTENT_COLUMN}>
         <div role="alert" className="pt-16">
           <EmptyState icon={CircleAlert} body="Couldn’t load this screen." action={{ label: "Try again", onClick: () => retry() }} />
         </div>
       </div>
-    </>
+    </div>
   )
 }

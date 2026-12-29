@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CARD_MATERIAL } from "@/components/ui/card"
+import { OpenMark } from "@/components/metrics/primitives"
 import { dismissedInsights, saveDismissed } from "./insightCookie"
 
 export type HomeInsightItem = { key: string; title: string; body: string; href: string }
@@ -30,9 +31,9 @@ export function HomeInsight({ items: all, cookie }: { items: HomeInsightItem[]; 
   const several = n > 1
   return (
     <section aria-label="Insights" aria-roledescription={several ? "carousel" : undefined} className={cn("relative", several && "pb-2")}>
-      {several && <div aria-hidden className="absolute inset-x-5 bottom-0 h-8 rounded-b-2xl bg-card/60" />}
+      {several && <div aria-hidden className="absolute inset-x-5 bottom-0 h-8 rounded-b-2xl bg-card/60 in-data-glass:h-2 in-data-glass:bg-card-top" />}
       {/* the reference app's card: text inset 20 px, the counter pill 8 px from the top and right corner [latest-home-top-1..3] (spec §11 F6). */}
-      <div className={cn(CARD_MATERIAL, "relative p-5 pr-12 xl:p-6 xl:pr-14")}>
+      <div className={cn(CARD_MATERIAL, "relative min-h-24 p-5 pr-12 xl:p-6 xl:pr-14")}>
         <div className="grid">
           {items.map((it, k) => (
             <div
@@ -46,13 +47,14 @@ export function HomeInsight({ items: all, cookie }: { items: HomeInsightItem[]; 
                 k === 0 ? "opacity-100" : "pointer-events-none opacity-0"
               )}
             >
-              <Link href={it.href} className="block space-y-0.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              <Link href={it.href} className="block space-y-0.5 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
                 <span className="block text-base leading-[22px] font-medium text-balance">{it.title}</span>
                 <span className="block max-w-[65ch] text-[15px] leading-5 text-pretty text-foreground/85">{it.body}</span>
               </Link>
             </div>
           ))}
         </div>
+        <OpenMark className="pointer-events-none absolute right-2 bottom-2" />
         <button
           type="button"
           onClick={dismiss}

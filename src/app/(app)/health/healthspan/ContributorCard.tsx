@@ -1,7 +1,8 @@
 "use client"
 
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
-import { ArrowRight, ChevronDown, CircleGauge, Dumbbell, Footprints, Heart, Moon, PersonStanding, Timer } from "lucide-react"
+import { ChevronDown, CircleGauge, Dumbbell, Footprints, Heart, Moon, PersonStanding, Timer } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { formatValue, isSymbolUnit, NBSP, type FormatKey } from "@/lib/format"
 import type { HealthspanContributor } from "@/server/queries/types"
@@ -92,12 +93,12 @@ export function ContributorCard({ title, items, className }: { title: string; it
                     {c.key === "leanMass" && c.metric.value === null && (
                       <Link href="/settings?s=account" className={TEXT_LINK}>
                         Add in Profile
-                        <ArrowRight aria-hidden className="size-3.5" strokeWidth={2} />
+                        <OpenMark />
                       </Link>
                     )}
                     <Link href={c.trendHref} className={TEXT_LINK}>
                       View trend
-                      <ArrowRight aria-hidden className="size-3.5" strokeWidth={2} />
+                      <OpenMark />
                     </Link>
                   </div>
                 </div>

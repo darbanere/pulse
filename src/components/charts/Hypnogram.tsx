@@ -56,6 +56,7 @@ export function HypnogramChart({ night }: { night: HypnogramNight }) {
           // Bed and wake times at the ends, bold (WHOOP), and the whole hours between that keep clear of them.
           ticks={[night.bed, ...hours, night.wake]}
           interval={0}
+          {...AXIS}
           tick={({ x, y, payload }: { x?: number | string; y?: number | string; payload?: { value: number } }) => {
             const v = Number(payload?.value)
             const edge = v === night.bed || v === night.wake
@@ -65,19 +66,18 @@ export function HypnogramChart({ night }: { night: HypnogramNight }) {
               </text>
             )
           }}
-          {...AXIS}
         />
         <YAxis
           type="number"
           domain={[0, 3]}
           ticks={[3, 2, 1, 0]}
           width={52}
-          {...AXIS}
           // Each lane named in its stage colour, so the label doubles as the legend.
+          {...AXIS}
           tick={({ x, y, payload }: { x?: number | string; y?: number | string; payload?: { value: number } }) => {
             const v = Number(payload?.value)
             return (
-              <text x={x} y={y} dy="0.32em" textAnchor="end" fontSize={11} fontWeight={700} fill={LANE_STAGE[v] ? DATA_COLORS[`stage-${LANE_STAGE[v]}`].css : "var(--muted-foreground)"}>
+              <text x={x} y={y} dy="0.32em" textAnchor="end" fontSize={11} fontWeight={700} fill={LANE_STAGE[v] ? `var(--chart-label, ${DATA_COLORS[`stage-${LANE_STAGE[v]}`].css})` : "var(--muted-foreground)"}>
                 {LANE_NAME[v] ?? ""}
               </text>
             )

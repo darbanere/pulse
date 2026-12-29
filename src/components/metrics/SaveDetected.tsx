@@ -20,7 +20,7 @@ export function SaveDetected({ item }: { item: DetectedItem }) {
   }
   return (
     <DialogPrimitive.Close asChild>
-      <Button variant="outline-pill" className="mt-2 h-12 w-full text-[13px] font-bold tracking-[0.1em] uppercase" onClick={save}>
+      <Button variant="outline-pill" className="mt-2 h-12 w-full text-sm font-semibold" onClick={save}>
         Save as workout
       </Button>
     </DialogPrimitive.Close>

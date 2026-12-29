@@ -1,3 +1,4 @@
+import { OpenMark } from "@/components/metrics/primitives"
 import Link from "next/link"
 import { connection } from "next/server"
 import { isLowRhr, isWarning } from "@/core/algorithms/healthMonitor"
@@ -104,6 +105,7 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
                 />
                 <Link href="/health/healthspan" className={CARD_BUTTON}>
                   Go to Healthspan
+                  <OpenMark />
                 </Link>
               </div>
             </SectionShell>

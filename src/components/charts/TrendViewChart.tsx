@@ -38,6 +38,9 @@ const colorOf = (colorBy: TrendViewChartProps["colorBy"], v: number) =>
 /** A bar's colour as text: red text uses the lifted red token for contrast (spec §2.3). */
 const textColor = (fill: string | undefined) => (fill === DATA_COLORS["recovery-red"].css ? "var(--recovery-red-text)" : (fill ?? "var(--foreground)"))
 
+/** A value label takes its series colour, except on glass, where only the text colour is readable. */
+const labelFill = (color: string) => `var(--chart-label, ${color})`
+
 /** "21:00" from minutes after midnight (negative before it). */
 const clockOf = (m: number) => {
   const x = ((Math.round(m) % 1440) + 1440) % 1440
@@ -116,7 +119,7 @@ function Segments({ segments, format, direction, keys }: { segments: MonthSegmen
               </text>
             )}
             {x2 - x1 >= 34 && s.change !== null && s.change !== 0 && (
-              <text x={mid} y={cy + 18} textAnchor="middle" fontSize={12} fontWeight={700} fill={color} {...LABEL_HALO}>
+              <text x={mid} y={cy + 18} textAnchor="middle" fontSize={12} fontWeight={700} fill={labelFill(color)} {...LABEL_HALO}>
                 {`${s.change > 0 ? "+" : ""}${s.change}%`}
               </text>
             )}
@@ -140,10 +143,10 @@ function RangeBar(props: { x?: number; y?: number; width?: number; height?: numb
   return (
     <g>
       <Rectangle x={left} y={top} width={w} height={h} radius={3} fill={color} />
-      <text x={x + width / 2} y={top - 6} textAnchor="middle" fontSize={11} fontWeight={700} fill={color}>
+      <text x={x + width / 2} y={top - 6} textAnchor="middle" fontSize={11} fontWeight={700} fill={labelFill(color)}>
         {clockOf(p.bed)}
       </text>
-      <text x={x + width / 2} y={top + h + 14} textAnchor="middle" fontSize={11} fontWeight={700} fill={color}>
+      <text x={x + width / 2} y={top + h + 14} textAnchor="middle" fontSize={11} fontWeight={700} fill={labelFill(color)}>
         {clockOf(p.wake)}
       </text>
     </g>
@@ -245,7 +248,7 @@ export function TrendViewChart(p: TrendViewChartProps) {
                   d.value == null || d.cx == null || d.cy == null || (p.range === "m" && d.index !== last) ? (
                     <g key={d.index} />
                   ) : (
-                    <circle key={d.index} cx={d.cx} cy={d.cy} r={4.5} fill="var(--card)" stroke={color} strokeWidth={2} />
+                    <circle key={d.index} cx={d.cx} cy={d.cy} r={4.5} fill="var(--chart-halo, var(--card))" stroke={color} strokeWidth={2} />
                   )
                 }
               >
@@ -258,7 +261,7 @@ export function TrendViewChart(p: TrendViewChartProps) {
                       const other = rows[l.index ?? 0]?.parts?.[pair[1 - i].key]
                       const below = other != null && (Number(l.value) < other || (Number(l.value) === other && i === 0))
                       return (
-                        <text x={Number(l.x)} y={Number(l.y) + (below ? 20 : -10)} textAnchor="middle" fontSize={12} fontWeight={700} fill={color} {...LABEL_HALO}>
+                        <text x={Number(l.x)} y={Number(l.y) + (below ? 20 : -10)} textAnchor="middle" fontSize={12} fontWeight={700} fill={labelFill(color)} {...LABEL_HALO}>
                           {fmt(Number(l.value))}
                         </text>
                       )
@@ -285,18 +288,18 @@ export function TrendViewChart(p: TrendViewChartProps) {
                 faint || d.payload?.value == null || d.cx == null || d.cy == null || (p.range === "m" && d.index !== last) ? (
                   <g key={d.index} />
                 ) : (
-                  <circle key={d.index} cx={d.cx} cy={d.cy} r={4.5} fill="var(--card)" stroke={single} strokeWidth={2} />
+                  <circle key={d.index} cx={d.cx} cy={d.cy} r={4.5} fill="var(--chart-halo, var(--card))" stroke={single} strokeWidth={2} />
                 )
               }
               {...anim}
             >
-              {p.range === "w" && !faint && <LabelList dataKey="text" position="top" offset={10} fill={single} fontSize={12} fontWeight={700} {...LABEL_HALO} />}
+              {p.range === "w" && !faint && <LabelList dataKey="text" position="top" offset={10} fill={labelFill(single)} fontSize={12} fontWeight={700} {...LABEL_HALO} />}
               {p.range === "m" && !faint && (
                 <LabelList
                   dataKey="text"
                   content={(l: { x?: number | string; y?: number | string; index?: number; value?: unknown }) =>
                     l.index === last ? (
-                      <text x={Number(l.x) + 9} y={Number(l.y) - 9} fontSize={12} fontWeight={700} fill={single} {...LABEL_HALO}>
+                      <text x={Number(l.x) + 9} y={Number(l.y) - 9} fontSize={12} fontWeight={700} fill={labelFill(single)} {...LABEL_HALO}>
                         {String(l.value)}
                       </text>
                     ) : null
@@ -328,7 +331,7 @@ export function TrendViewChart(p: TrendViewChartProps) {
             <LabelList
               dataKey="text"
               content={(l: { x?: number | string; y?: number | string; index?: number; value?: unknown }) => (
-                <text x={Number(l.x)} y={Number(l.y) - 8} textAnchor="middle" fontSize={12} fontWeight={700} fill={p.chart === "bars" ? textColor(rows[l.index ?? 0]?.fill) : "var(--foreground)"}>
+                <text x={Number(l.x)} y={Number(l.y) - 8} textAnchor="middle" fontSize={12} fontWeight={700} fill={p.chart === "bars" ? labelFill(textColor(rows[l.index ?? 0]?.fill)) : "var(--foreground)"}>
                   {String(l.value ?? "")}
                 </text>
               )}

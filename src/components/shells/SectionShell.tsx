@@ -1,9 +1,9 @@
 import Link from "next/link"
-import { ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CARD_MATERIAL } from "@/components/ui/card"
 import { InfoButton, type InfoContent } from "./InfoButton"
 import { cardInfo } from "./cardInfo"
+import { LABEL, OpenMark } from "@/components/metrics/primitives"
 
 export type SectionShellProps = {
   variant: "section" | "card"
@@ -31,10 +31,10 @@ export function ActionLink({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className="relative inline-flex items-center gap-0.5 rounded-md text-xs leading-4 font-bold tracking-[0.1em] text-foreground-secondary uppercase transition-[color] duration-150 ease-standard outline-none after:absolute after:-inset-x-2 after:-inset-y-3.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="relative inline-flex items-center gap-2 rounded-md text-sm leading-5 font-semibold text-foreground-secondary transition-[color] duration-150 ease-standard outline-none after:absolute after:-inset-x-2 after:-inset-y-3.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {label}
-      <ChevronRight aria-hidden className="size-3.5" strokeWidth={2} />
+      <OpenMark />
     </Link>
   )
 }
@@ -73,14 +73,13 @@ export function SectionShell({ variant, title, info, action, aside, icon, href, 
   const H = level === 2 ? "h2" : "h3"
   const header = (
     <div className="mb-3 flex min-h-6 items-center justify-between gap-2">
-      <H id={headingId} className="flex min-w-0 items-center gap-2 text-xs leading-4 font-bold tracking-[0.1em] text-balance uppercase">
+      <H id={headingId} className={cn(LABEL, "flex min-w-0 items-center gap-2 text-balance")}>
         {icon && <span aria-hidden className="grid size-5 shrink-0 place-items-center text-muted-foreground [&_svg]:size-5 [&_svg]:stroke-[1.75]">{icon}</span>}
         {title}
       </H>
       <div className="flex shrink-0 items-center gap-2">
         {aside}
-        {/* Pulled into the padding by the glyph's own inset, so the visible arrow sits on the 16 px edge and "Health Monitor" fits one line at 390 px. */}
-        {href ? <ChevronRight aria-hidden className="-mr-2.5 size-[18px] text-foreground-secondary" strokeWidth={1.75} /> : actionNode}
+        {href ? <OpenMark /> : actionNode}
         {explanation && <span className={href ? "relative z-10" : undefined}><InfoButton info={explanation} label={title} variant="card" /></span>}
       </div>
     </div>

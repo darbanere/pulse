@@ -44,7 +44,7 @@ const nav = [
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Before first paint: lets CSS hold entrance states (the dials at zero) that only script finishes. -->
+    <!-- Before first paint: lets CSS hold entrance states that only script finishes. -->
     <script is:inline>document.documentElement.classList.add("js")</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
@@ -69,12 +69,12 @@ const nav = [
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Pulse: recovery, sleep and strain dials from Google Health data, on a dark screen" />
+    <meta property="og:image:alt" content="Pulse: recovery, sleep and strain scores from Google Health data, on a phone" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-    <meta name="twitter:image:alt" content="Pulse: recovery, sleep and strain dials from Google Health data, on a dark screen" />
+    <meta name="twitter:image:alt" content="Pulse: recovery, sleep and strain scores from Google Health data, on a phone" />
 
     <script type="application/ld+json" set:html={ld} />
     {UMAMI.src && UMAMI.websiteId && <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.websiteId} />}

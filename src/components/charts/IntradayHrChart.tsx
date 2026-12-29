@@ -116,7 +116,7 @@ export function zoneStrips(zones: HrZone[] | undefined, domain: [number, number]
             <g pointerEvents="none">
               <rect x={x + width + 3} y={y + 0.5} width={4} height={Math.max(0, height - 1)} rx={2} fill={color} />
               {height >= 11 && (
-                <text x={x + width + 11} y={y + height / 2} dy="0.35em" fontSize={10} fontWeight={700} fill={color}>
+                <text x={x + width + 11} y={y + height / 2} dy="0.35em" fontSize={10} fontWeight={700} fill={`var(--chart-label, ${color})`}>
                   Z{z.zone}
                 </text>
               )}

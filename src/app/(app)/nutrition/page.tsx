@@ -39,7 +39,6 @@ export default async function NutritionPage() {
       title="Nutrition"
       info={INFO}
       backHref="/health"
-      notch
       hero={
         <ScoreDial
           variant="stat"
@@ -187,7 +186,7 @@ function Balance({ days, goal }: { days: NutritionVM["balance"]; goal: number })
 function AverageTile({ title, a }: { title: string; a: Averages }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-inset p-3">
-      <h3 className="text-[10px] leading-3 font-bold tracking-[0.1em] text-foreground-secondary uppercase">{title}</h3>
+      <h3 className="text-xs leading-4 font-semibold text-foreground-secondary">{title}</h3>
       {a.days === 0 ? (
         <p className={CAPTION}>No days with food logged yet</p>
       ) : (
